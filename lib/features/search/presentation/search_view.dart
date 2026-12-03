@@ -79,6 +79,11 @@ class _SearchViewState extends ConsumerState<SearchView> {
                   autofocus: true,
                   placeholder: 'Channel, category or country',
                   onChanged: (v) => _update(options.copyWith(query: v)),
+                  onSubmitted: (_) {
+                    final first =
+                        results.value?.firstOrNull?.channels.firstOrNull;
+                    if (first != null) watchChannel(ref, first);
+                  },
                 ),
               ),
               const SizedBox(width: 8),
@@ -98,24 +103,25 @@ class _SearchViewState extends ConsumerState<SearchView> {
             ],
           ),
           const SizedBox(height: 12),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
+          Row(
             children: [
-              for (final category in [null, ...categories])
-                FilterChip(
-                  label: category == null ? 'All' : categoryLabel(category),
-                  selected: options.category == category,
-                  onPressed: () =>
-                      _update(options.copyWith(category: () => category)),
-                ),
-              const SizedBox(width: 12),
+              Expanded(
+                child: FilterChipRow(children: [
+                  for (final category in [null, ...categories])
+                    FilterChip(
+                      label: category == null ? 'All' : categoryLabel(category),
+                      selected: options.category == category,
+                      onPressed: () =>
+                          _update(options.copyWith(category: () => category)),
+                    ),
+                ]),
+              ),
+              const SizedBox(width: 16),
               Checkbox(
                 checked: options.workingOnly,
                 onChanged: (v) =>
                     _update(options.copyWith(workingOnly: v ?? true)),
-                content: const Text('Working channels only'),
+                content: const Text('Working only'),
               ),
             ],
           ),

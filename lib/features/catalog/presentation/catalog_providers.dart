@@ -110,6 +110,9 @@ class SelectedChannel extends Notifier<Channel?> {
   Channel? build() => null;
 
   void select(Channel channel) => state = channel;
+
+  /// Stops playback.
+  void clear() => state = null;
 }
 
 final selectedChannelProvider =

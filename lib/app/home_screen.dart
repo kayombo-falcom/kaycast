@@ -7,6 +7,7 @@ import '../features/home/presentation/home_view.dart';
 import '../features/library/presentation/channel_collection_view.dart';
 import '../features/player/presentation/player_providers.dart';
 import '../features/player/presentation/watching_view.dart';
+import '../features/player/presentation/widgets/mini_player.dart';
 import '../features/search/presentation/search_view.dart';
 import 'navigation.dart';
 import 'theme.dart';
@@ -60,9 +61,20 @@ class HomeScreen extends ConsumerWidget {
                       Container(width: 1, color: AppPalette.of(context).border),
                     ],
                     Expanded(
-                      child: AnimatedSwitcher(
-                        duration: kAppTransition,
-                        child: KeyedSubtree(key: ValueKey(view), child: screen),
+                      child: Stack(
+                        children: [
+                          Positioned.fill(
+                            child: AnimatedSwitcher(
+                              duration: kAppTransition,
+                              child: KeyedSubtree(
+                                  key: ValueKey(view), child: screen),
+                            ),
+                          ),
+                          // The channel keeps playing while browsing.
+                          if (!fullscreen && view != AppView.watching)
+                            const Positioned(
+                                right: 20, bottom: 20, child: MiniPlayer()),
+                        ],
                       ),
                     ),
                   ],

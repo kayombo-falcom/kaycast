@@ -1,4 +1,4 @@
-﻿import 'package:drift/native.dart';
+import 'package:drift/native.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -109,6 +109,23 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('2 channels in 2 countries'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Enter in the Home search plays the first match', (tester) async {
+    await pumpHome(tester, const Size(1280, 720));
+    await chooseTanzania(tester);
+
+    await tester.enterText(find.byType(TextBox), 'number 7');
+    await tester.pumpAndSettle();
+    expect(find.text('FEATURED IN TANZANIA'), findsNothing);
+    expect(find.text('1 channels'), findsOneWidget);
+
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    final container =
+        ProviderScope.containerOf(tester.element(find.byType(HomeScreen)));
+    expect(container.read(selectedChannelProvider)?.id, 'TZ-7');
     expect(tester.takeException(), isNull);
   });
 

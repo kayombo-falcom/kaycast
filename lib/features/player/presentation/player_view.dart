@@ -115,7 +115,10 @@ class _PlayerViewState extends ConsumerState<PlayerView> {
             child: Container(
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
-                color: const Color(0xFF000000),
+                // Themed frame; black only in full screen, like a cinema.
+                color: fullscreen
+                    ? const Color(0xFF000000)
+                    : AppPalette.of(context).surface,
                 borderRadius:
                     BorderRadius.circular(fullscreen ? 0 : AppRadius.panel),
                 border: fullscreen

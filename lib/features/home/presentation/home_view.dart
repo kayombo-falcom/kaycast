@@ -79,7 +79,8 @@ class _HomeViewState extends ConsumerState<HomeView> {
     final lastId = ref.watch(historyProvider).value?.firstOrNull;
     final last = lastId == null ? null : allChannels?[lastId];
     final featured = all.where((c) => !offline.containsKey(c.id)).firstOrNull;
-    final hero = last ?? featured;
+    // Hidden while searching, so matches show right under the search box.
+    final hero = query.isEmpty ? last ?? featured : null;
 
     final worldNews = query.isEmpty && _category == null
         ? (allChannels?.values ?? const <Channel>[])
@@ -130,6 +131,13 @@ class _HomeViewState extends ConsumerState<HomeView> {
               code: code,
               countryName: countryName,
               onSearchAll: _searchAllCountries,
+              onPlayFirst: () {
+                final first = shown
+                        .where((c) => !offline.containsKey(c.id))
+                        .firstOrNull ??
+                    shown.firstOrNull;
+                if (first != null) watchChannel(ref, first);
+              },
             ),
             const SizedBox(height: 24),
             if (hero != null)
@@ -140,24 +148,20 @@ class _HomeViewState extends ConsumerState<HomeView> {
                     : 'Featured in $countryName',
                 countryName: countries[hero.countryCode]?.name ?? '',
               )
-            else if (channels.isLoading)
+            else if (channels.isLoading && query.isEmpty)
               const SkeletonPulse(
                 child: SkeletonBox(height: 260, radius: 20),
               ),
             if (categories.isNotEmpty) ...[
               const SizedBox(height: 24),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final category in [null, ...categories])
-                    FilterChip(
-                      label: category == null ? 'All' : categoryLabel(category),
-                      selected: _category == category,
-                      onPressed: () => setState(() => _category = category),
-                    ),
-                ],
-              ),
+              FilterChipRow(children: [
+                for (final category in [null, ...categories])
+                  FilterChip(
+                    label: category == null ? 'All' : categoryLabel(category),
+                    selected: _category == category,
+                    onPressed: () => setState(() => _category = category),
+                  ),
+              ]),
             ],
           ]),
         ),
@@ -223,11 +227,15 @@ class _TopRow extends ConsumerWidget {
     required this.code,
     required this.countryName,
     required this.onSearchAll,
+    required this.onPlayFirst,
   });
 
   final String code;
   final String countryName;
   final VoidCallback onSearchAll;
+
+  /// Enter in the search box: play the best match.
+  final VoidCallback onPlayFirst;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -248,7 +256,7 @@ class _TopRow extends ConsumerWidget {
             child: SearchBox(
               placeholder: 'Search in $countryName',
               onChanged: (v) => ref.read(searchQueryProvider.notifier).set(v),
-              onSubmitted: (_) {},
+              onSubmitted: (_) => onPlayFirst(),
             ),
           ),
         ),

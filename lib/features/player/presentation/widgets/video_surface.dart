@@ -16,6 +16,8 @@ class VideoSurface extends ConsumerWidget {
       child: Video(
         controller: ref.watch(videoControllerProvider),
         controls: NoVideoControls,
+        // Let the frame behind show its theme colour around the picture.
+        fill: const Color(0x00000000),
       ),
     );
   }

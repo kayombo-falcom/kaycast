@@ -94,7 +94,9 @@ class PlaybackController extends Notifier<PlaybackState> {
       }
     });
     ref.listen<Channel?>(selectedChannelProvider, (previous, next) {
-      if (next != null && next.id != previous?.id) {
+      if (next == null) {
+        _stop();
+      } else if (next.id != previous?.id) {
         _failedIndex = -1;
         _play(next, 0);
       }
@@ -208,6 +210,13 @@ class PlaybackController extends Notifier<PlaybackState> {
     if (channel == null) return;
     _failedIndex = -1;
     _play(channel, 0);
+  }
+
+  void _stop() {
+    _startTimer?.cancel();
+    _nextTimer?.cancel();
+    _player.stop();
+    state = const PlaybackState();
   }
 
   void playOrPause() => _player.playOrPause();

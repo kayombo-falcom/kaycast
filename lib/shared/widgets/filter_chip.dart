@@ -1,6 +1,8 @@
 import 'package:fluent_ui/fluent_ui.dart';
+import 'package:flutter/gestures.dart';
 
 import '../../app/theme.dart';
+import 'smooth_scroll_controller.dart';
 
 /// A rounded pill for filters such as categories. Selected: brand outline
 /// and tint.
@@ -48,6 +50,54 @@ class FilterChip extends StatelessWidget {
                   ?.copyWith(color: selected ? palette.text : palette.muted),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Filter chips in one horizontal line. Scrolls sideways when they don't
+/// fit, with the mouse wheel too.
+class FilterChipRow extends StatefulWidget {
+  const FilterChipRow({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  State<FilterChipRow> createState() => _FilterChipRowState();
+}
+
+class _FilterChipRowState extends State<FilterChipRow> {
+  final _scroll = SmoothScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Turns the vertical wheel into sideways scrolling over the chips.
+  void _onWheel(PointerSignalEvent event) {
+    if (event is! PointerScrollEvent || !_scroll.hasClients) return;
+    final position = _scroll.position;
+    if (position.maxScrollExtent == 0) return;
+    GestureBinding.instance.pointerSignalResolver.register(event, (event) {
+      position.pointerScroll((event as PointerScrollEvent).scrollDelta.dy);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Listener(
+      onPointerSignal: _onWheel,
+      child: SizedBox(
+        height: 34,
+        child: ListView.separated(
+          controller: _scroll,
+          scrollDirection: Axis.horizontal,
+          itemCount: widget.children.length,
+          separatorBuilder: (_, __) => const SizedBox(width: 8),
+          itemBuilder: (_, i) => widget.children[i],
         ),
       ),
     );
