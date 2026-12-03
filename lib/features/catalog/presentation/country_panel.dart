@@ -17,8 +17,7 @@ class CountryPanel extends ConsumerWidget {
     final countries = ref.watch(countriesProvider);
     final selected = ref.watch(selectedCountryProvider);
 
-    return Container(
-      color: palette.surface,
+    return Padding(
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -37,7 +36,13 @@ class CountryPanel extends ConsumerWidget {
           countries.when(
             data: (list) => ComboBox<String>(
               isExpanded: true,
-              placeholder: const Text('Choose a country'),
+              popupColor: palette.surface,
+              elevation: 2,
+              icon: const Icon(FluentIcons.chevron_down),
+              iconSize: 10,
+              iconEnabledColor: palette.muted,
+              placeholder: Text('Choose a country',
+                  style: TextStyle(color: palette.muted)),
               value: selected,
               items: [
                 for (final c in list)

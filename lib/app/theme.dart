@@ -37,6 +37,9 @@ class AppPalette {
   /// Subtle 1px borders.
   final Color border;
 
+  /// Faint tint for hovered controls.
+  Color get hover => Color.alphaBlend(text.withValues(alpha: 0.06), surface);
+
   static AppPalette of(BuildContext context) =>
       FluentTheme.of(context).brightness == Brightness.dark ? dark : light;
 
@@ -56,6 +59,17 @@ class AppPalette {
     border: Color(0x1F202B36),
   );
 }
+
+/// Corner radii, so every control has the same soft shape.
+class AppRadius {
+  const AppRadius._();
+
+  static const double control = 8;
+  static const double panel = 12;
+}
+
+/// Duration for small UI transitions.
+const Duration kAppTransition = Duration(milliseconds: 200);
 
 /// App-wide look, in dark and light.
 class AppTheme {
@@ -118,6 +132,25 @@ class AppTheme {
       typography: Typography.fromBrightness(
           brightness: brightness, color: palette.text),
       resources: resources,
+      buttonTheme: ButtonThemeData(
+        defaultButtonStyle: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.hovered) ||
+                    states.contains(WidgetState.pressed)
+                ? palette.hover
+                : palette.surface,
+          ),
+          shape: WidgetStatePropertyAll(RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.control),
+            side: BorderSide(color: palette.border),
+          )),
+        ),
+        iconButtonStyle: ButtonStyle(
+          shape: WidgetStatePropertyAll(RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.control),
+          )),
+        ),
+      ),
     );
   }
 }

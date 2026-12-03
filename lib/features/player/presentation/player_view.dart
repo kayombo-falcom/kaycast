@@ -93,28 +93,49 @@ class _PlayerViewState extends ConsumerState<PlayerView> {
         Expanded(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-            child: Container(
+            child: AnimatedContainer(
+              duration: kAppTransition,
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
-                color: const Color(0xFF000000),
-                borderRadius: BorderRadius.circular(8),
+                color: channel == null
+                    ? palette.surface
+                    : const Color(0xFF000000),
+                borderRadius: BorderRadius.circular(AppRadius.panel),
                 border: Border.all(color: palette.border),
               ),
-              child: channel == null
-                  ? Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(FluentIcons.t_v_monitor,
-                              size: 40, color: AppColors.accent),
-                          const SizedBox(height: 12),
-                          Text('Pick a channel to start watching',
+              child: AnimatedSwitcher(
+                duration: kAppTransition,
+                child: channel == null
+                    ? Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 72,
+                              height: 72,
+                              decoration: BoxDecoration(
+                                color: palette.background,
+                                shape: BoxShape.circle,
+                                border: Border.all(color: palette.border),
+                              ),
+                              child: Icon(FluentIcons.t_v_monitor,
+                                  size: 28, color: palette.muted),
+                            ),
+                            const SizedBox(height: 16),
+                            Text('Nothing playing yet',
+                                style: typography.subtitle),
+                            const SizedBox(height: 6),
+                            Text(
+                              'Choose a country, then pick a channel to start watching.',
+                              textAlign: TextAlign.center,
                               style: typography.body
-                                  ?.copyWith(color: AppColors.accent)),
-                        ],
-                      ),
-                    )
-                  : Video(controller: _video, controls: NoVideoControls),
+                                  ?.copyWith(color: palette.muted),
+                            ),
+                          ],
+                        ),
+                      )
+                    : Video(controller: _video, controls: NoVideoControls),
+              ),
             ),
           ),
         ),
