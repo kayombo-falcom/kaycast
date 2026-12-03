@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Channel removal request
+    url: https://github.com/kayombo-falcom/kaycast/issues/new?labels=channel-removal&title=Channel+removal%3A+
+    about: Own a channel and want it removed? Open an issue with the channel name and proof of ownership.
