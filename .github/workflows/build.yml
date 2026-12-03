@@ -1,0 +1,47 @@
+name: Build
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate runner and packages (first setup only)
+        shell: pwsh
+        run: |
+          if (-not (Test-Path windows)) {
+            flutter create --org com.kaycast --project-name kaycast --platforms=windows .
+          }
+          if (-not (Select-String -Path pubspec.yaml -Pattern '^\s+media_kit:' -Quiet)) {
+            flutter pub add fluent_ui window_manager media_kit media_kit_video media_kit_libs_windows_video flutter_riverpod dio drift sqlite3_flutter_libs path_provider shared_preferences logger
+            flutter pub add --dev flutter_lints build_runner drift_dev mocktail msix
+          }
+
+      - name: Install packages
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos
+
+      - name: Test
+        run: flutter test
+
+      - name: Build Windows release
+        run: flutter build windows --release
+
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: kaycast-windows
+          path: build/windows/x64/runner/Release/
