@@ -1,0 +1,225 @@
+import 'package:fluent_ui/fluent_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../app/navigation.dart';
+import '../../../app/theme.dart';
+import '../../../shared/widgets/channel_logo.dart';
+import '../../../shared/widgets/message_view.dart';
+import '../../../shared/widgets/search_box.dart';
+import '../../../shared/widgets/selectable_row.dart';
+import '../../../shared/widgets/smooth_scroll_controller.dart';
+import '../../catalog/presentation/catalog_providers.dart';
+import '../../catalog/presentation/sidebar/country_code_badge.dart';
+import 'search_providers.dart';
+
+/// Search one country or all countries; results grouped by country.
+class SearchView extends ConsumerStatefulWidget {
+  const SearchView({super.key});
+
+  @override
+  ConsumerState<SearchView> createState() => _SearchViewState();
+}
+
+class _SearchViewState extends ConsumerState<SearchView> {
+  /// Countries shown before "Show more countries".
+  static const int _firstGroups = 6;
+
+  /// Channels shown per country; the rest are one click away.
+  static const int _perGroup = 10;
+
+  final _scroll = SmoothScrollController();
+  late final _text =
+      TextEditingController(text: ref.read(searchOptionsProvider).query);
+  bool _showAll = false;
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    _text.dispose();
+    super.dispose();
+  }
+
+  void _update(SearchOptions options) {
+    _showAll = false;
+    ref.read(searchOptionsProvider.notifier).update(options);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final options = ref.watch(searchOptionsProvider);
+    final results = ref.watch(searchResultsProvider);
+    final home = ref.watch(selectedCountryProvider);
+    final homeName = ref
+        .watch(countriesProvider)
+        .value
+        ?.where((c) => c.code == home)
+        .firstOrNull
+        ?.name;
+    final allChannels = ref.watch(allChannelsProvider).value;
+    final categories =
+        topCategories(allChannels?.values.toList() ?? const [], 8);
+    final typography = FluentTheme.of(context).typography;
+    final palette = AppPalette.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Search', style: typography.title),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: SearchBox(
+                  controller: _text,
+                  autofocus: true,
+                  placeholder: 'Channel, category or country',
+                  onChanged: (v) => _update(options.copyWith(query: v)),
+                ),
+              ),
+              const SizedBox(width: 8),
+              if (homeName != null)
+                ToggleButton(
+                  checked: !options.allCountries,
+                  onChanged: (_) =>
+                      _update(options.copyWith(allCountries: false)),
+                  child: Text('In $homeName'),
+                ),
+              const SizedBox(width: 4),
+              ToggleButton(
+                checked: options.allCountries || homeName == null,
+                onChanged: (_) => _update(options.copyWith(allCountries: true)),
+                child: const Text('All countries'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              for (final category in [null, ...categories])
+                ToggleButton(
+                  checked: options.category == category,
+                  onChanged: (_) =>
+                      _update(options.copyWith(category: () => category)),
+                  child: Text(
+                      category == null ? 'All' : categoryLabel(category)),
+                ),
+              const SizedBox(width: 12),
+              Checkbox(
+                checked: options.workingOnly,
+                onChanged: (v) =>
+                    _update(options.copyWith(workingOnly: v ?? true)),
+                content: const Text('Working channels only'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Expanded(
+            child: results.when(
+              loading: () => const MessageView.loading('Searching...'),
+              error: (e, _) => MessageView.error(e.toString(),
+                  onRetry: () => ref.invalidate(searchResultsProvider)),
+              data: (groups) {
+                if (options.query.trim().isEmpty && options.category == null) {
+                  final total = allChannels?.length;
+                  return MessageView(total == null
+                      ? 'Type a channel, category or country.'
+                      : 'Type to search $total channels.');
+                }
+                if (groups.isEmpty) {
+                  return MessageView(options.allCountries
+                      ? 'No channels match. Check the spelling or clear the '
+                          'filters.'
+                      : 'No channels match in $homeName. Try All countries.');
+                }
+                final count =
+                    groups.fold<int>(0, (n, g) => n + g.channels.length);
+                final shown = _showAll || groups.length <= _firstGroups
+                    ? groups
+                    : groups.take(_firstGroups).toList();
+                return ListView(
+                  controller: _scroll,
+                  padding: const EdgeInsets.only(bottom: 24),
+                  children: [
+                    Text(
+                      '$count ${count == 1 ? 'channel' : 'channels'} in '
+                      '${groups.length} '
+                      '${groups.length == 1 ? 'country' : 'countries'}',
+                      style: typography.bodyStrong,
+                    ),
+                    const SizedBox(height: 12),
+                    for (final group in shown) ...[
+                      Container(
+                        padding: const EdgeInsets.fromLTRB(10, 8, 4, 8),
+                        decoration: BoxDecoration(
+                          border:
+                              Border(bottom: BorderSide(color: palette.border)),
+                        ),
+                        child: Row(
+                          children: [
+                            CountryCodeBadge(group.country.code),
+                            const SizedBox(width: 10),
+                            Text(group.country.name,
+                                style: typography.bodyStrong),
+                            const SizedBox(width: 8),
+                            Text('${group.channels.length}',
+                                style: typography.caption
+                                    ?.copyWith(color: palette.muted)),
+                            const Spacer(),
+                            HyperlinkButton(
+                              onPressed: () {
+                                ref
+                                    .read(selectedCountryProvider.notifier)
+                                    .select(group.country.code);
+                                ref
+                                    .read(currentViewProvider.notifier)
+                                    .show(AppView.home);
+                              },
+                              child: const Text('Open country'),
+                            ),
+                          ],
+                        ),
+                      ),
+                      for (final c in group.channels.take(_perGroup))
+                        SizedBox(
+                          height: 56,
+                          child: SelectableRow(
+                            leading: ChannelLogo(name: c.name, url: c.logoUrl),
+                            title: c.name,
+                            subtitle: c.categories.map(categoryLabel).join(', '),
+                            selected: false,
+                            onPressed: () => watchChannel(ref, c),
+                          ),
+                        ),
+                      if (group.channels.length > _perGroup)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 10, top: 4),
+                          child: Text(
+                            'and ${group.channels.length - _perGroup} more: '
+                            'open the country to see them all',
+                            style: typography.caption
+                                ?.copyWith(color: palette.muted),
+                          ),
+                        ),
+                      const SizedBox(height: 16),
+                    ],
+                    if (shown.length < groups.length)
+                      Button(
+                        onPressed: () => setState(() => _showAll = true),
+                        child: Text(
+                            'Show ${groups.length - shown.length} more countries'),
+                      ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

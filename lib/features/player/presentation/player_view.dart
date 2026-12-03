@@ -7,13 +7,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme.dart';
 import '../../catalog/presentation/catalog_providers.dart';
 import 'player_providers.dart';
+import 'widgets/channel_switcher.dart';
+import 'widgets/playback_overlay.dart';
 import 'widgets/player_controls.dart';
 import 'widgets/player_empty_state.dart';
 import 'widgets/video_surface.dart';
 
 /// The video with floating controls that hide while it plays.
 ///
-/// Keys: Space play/pause, M mute, Up/Down volume, F full screen, Esc exit.
+/// Keys: Space play/pause, M mute, Up/Down and Page Up/Page Down change
+/// channel, Left/Right volume, F full screen, Esc exit.
 class PlayerView extends ConsumerStatefulWidget {
   const PlayerView({super.key});
 
@@ -22,18 +25,20 @@ class PlayerView extends ConsumerStatefulWidget {
 }
 
 class _PlayerViewState extends ConsumerState<PlayerView> {
-  static const _hideControlsAfter = Duration(seconds: 3);
+  static const _hideAfter = Duration(seconds: 3);
 
   final _focus = FocusNode(debugLabel: 'player');
   Timer? _hideTimer;
+  Timer? _switcherTimer;
   bool _controlsVisible = true;
+  bool _switcherVisible = false;
 
   /// Shows the controls, then hides them again after a while if the video
   /// is playing.
   void _showControls() {
     _hideTimer?.cancel();
     if (!_controlsVisible) setState(() => _controlsVisible = true);
-    _hideTimer = Timer(_hideControlsAfter, () {
+    _hideTimer = Timer(_hideAfter, () {
       if (mounted && ref.read(playerProvider).state.playing) {
         setState(() => _controlsVisible = false);
       }
@@ -45,9 +50,20 @@ class _PlayerViewState extends ConsumerState<PlayerView> {
         _showControls();
       };
 
+  /// Changes channel and shows the channel switcher for a moment.
+  VoidCallback _switch(int step) => () {
+        ref.read(playbackProvider.notifier).switchChannel(step);
+        _switcherTimer?.cancel();
+        setState(() => _switcherVisible = true);
+        _switcherTimer = Timer(_hideAfter, () {
+          if (mounted) setState(() => _switcherVisible = false);
+        });
+      };
+
   @override
   void dispose() {
     _hideTimer?.cancel();
+    _switcherTimer?.cancel();
     _focus.dispose();
     super.dispose();
   }
@@ -74,9 +90,13 @@ class _PlayerViewState extends ConsumerState<PlayerView> {
             _withControls(controller.playOrPause),
         const SingleActivator(LogicalKeyboardKey.keyM):
             _withControls(controller.toggleMute),
-        const SingleActivator(LogicalKeyboardKey.arrowUp):
+        const SingleActivator(LogicalKeyboardKey.arrowUp): _switch(-1),
+        const SingleActivator(LogicalKeyboardKey.arrowDown): _switch(1),
+        const SingleActivator(LogicalKeyboardKey.pageUp): _switch(-1),
+        const SingleActivator(LogicalKeyboardKey.pageDown): _switch(1),
+        const SingleActivator(LogicalKeyboardKey.arrowRight):
             _withControls(() => controller.changeVolume(5)),
-        const SingleActivator(LogicalKeyboardKey.arrowDown):
+        const SingleActivator(LogicalKeyboardKey.arrowLeft):
             _withControls(() => controller.changeVolume(-5)),
         const SingleActivator(LogicalKeyboardKey.keyF): screen.toggle,
         const SingleActivator(LogicalKeyboardKey.escape): () =>
@@ -92,37 +112,49 @@ class _PlayerViewState extends ConsumerState<PlayerView> {
             cursor: fullscreen && !_controlsVisible
                 ? SystemMouseCursors.none
                 : MouseCursor.defer,
-            child: Padding(
-              padding: fullscreen ? EdgeInsets.zero : const EdgeInsets.all(20),
-              child: Container(
-                clipBehavior: Clip.antiAlias,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF000000),
-                  borderRadius:
-                      BorderRadius.circular(fullscreen ? 0 : AppRadius.panel),
-                  border: fullscreen
-                      ? null
-                      : Border.all(color: AppPalette.of(context).border),
-                ),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    const VideoSurface(),
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
+            child: Container(
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                color: const Color(0xFF000000),
+                borderRadius:
+                    BorderRadius.circular(fullscreen ? 0 : AppRadius.panel),
+                border: fullscreen
+                    ? null
+                    : Border.all(color: AppPalette.of(context).border),
+              ),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  const VideoSurface(),
+                  const PlaybackOverlay(),
+                  Positioned(
+                    top: 0,
+                    bottom: 0,
+                    right: 16,
+                    child: Center(
                       child: IgnorePointer(
-                        ignoring: !_controlsVisible,
                         child: AnimatedOpacity(
-                          opacity: _controlsVisible ? 1 : 0,
+                          opacity: _switcherVisible ? 1 : 0,
                           duration: kAppTransition,
-                          child: const PlayerControls(),
+                          child: const ChannelSwitcher(),
                         ),
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: IgnorePointer(
+                      ignoring: !_controlsVisible,
+                      child: AnimatedOpacity(
+                        opacity: _controlsVisible ? 1 : 0,
+                        duration: kAppTransition,
+                        child: const PlayerControls(),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

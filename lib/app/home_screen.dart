@@ -1,58 +1,76 @@
 import 'package:fluent_ui/fluent_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../features/catalog/presentation/catalog_providers.dart';
-import '../features/catalog/presentation/channels/channel_list.dart';
-import '../features/catalog/presentation/sidebar/country_panel.dart';
+import '../features/catalog/presentation/country_picker_dialog.dart';
+import '../features/home/presentation/home_view.dart';
+import '../features/library/presentation/channel_collection_view.dart';
 import '../features/player/presentation/player_providers.dart';
-import '../features/player/presentation/player_view.dart';
+import '../features/player/presentation/watching_view.dart';
+import '../features/search/presentation/search_view.dart';
+import 'navigation.dart';
 import 'theme.dart';
+import 'widgets/app_sidebar.dart';
 import 'widgets/top_bar.dart';
 
-/// Top bar over three panes: countries, channels (once a country is
-/// chosen) and the player. Full screen shows only the player.
+/// The app shell: title bar, sidebar menu and the current screen. Full
+/// screen shows only the player.
+///
+/// Keys: Ctrl+K choose a country, Ctrl+F search.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final fullscreen = ref.watch(fullscreenProvider);
-    final hasCountry = ref.watch(selectedCountryProvider) != null;
-    final divider = Container(width: 1, color: AppPalette.of(context).border);
+    final view = ref.watch(currentViewProvider);
+    final nav = ref.read(currentViewProvider.notifier);
 
-    return ScaffoldPage(
-      padding: EdgeInsets.zero,
-      content: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (!fullscreen) const TopBar(),
-          Expanded(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (!fullscreen) ...[
-                  const SizedBox(width: 260, child: CountryPanel()),
-                  divider,
-                  AnimatedSize(
-                    duration: kAppTransition,
-                    curve: Curves.easeOutCubic,
-                    alignment: AlignmentDirectional.centerStart,
-                    child: hasCountry
-                        ? Row(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              const SizedBox(width: 320, child: ChannelList()),
-                              divider,
-                            ],
-                          )
-                        : const SizedBox.shrink(),
-                  ),
-                ],
-                const Expanded(child: PlayerView()),
-              ],
-            ),
+    final Widget screen = fullscreen
+        ? const WatchingView()
+        : switch (view) {
+            AppView.home => const HomeView(),
+            AppView.search => const SearchView(),
+            AppView.favorites => const ChannelCollectionView.favorites(),
+            AppView.recent => const ChannelCollectionView.recent(),
+            AppView.watching => const WatchingView(),
+          };
+
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.keyK, control: true): () =>
+            showCountryPicker(context),
+        const SingleActivator(LogicalKeyboardKey.keyF, control: true): () =>
+            nav.show(AppView.search),
+      },
+      child: Focus(
+        autofocus: true,
+        child: ScaffoldPage(
+          padding: EdgeInsets.zero,
+          content: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (!fullscreen) const TopBar(),
+              Expanded(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (!fullscreen) ...[
+                      const SizedBox(width: 232, child: AppSidebar()),
+                      Container(width: 1, color: AppPalette.of(context).border),
+                    ],
+                    Expanded(
+                      child: AnimatedSwitcher(
+                        duration: kAppTransition,
+                        child: KeyedSubtree(key: ValueKey(view), child: screen),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

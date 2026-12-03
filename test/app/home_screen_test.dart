@@ -1,8 +1,11 @@
+import 'package:drift/native.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaycast/app/home_screen.dart';
 import 'package:kaycast/app/theme.dart';
+import 'package:kaycast/core/database/app_database.dart';
+import 'package:kaycast/core/database/database_provider.dart';
 import 'package:kaycast/features/catalog/domain/catalog_repository.dart';
 import 'package:kaycast/features/catalog/domain/entities.dart';
 import 'package:kaycast/features/catalog/presentation/catalog_providers.dart';
@@ -14,21 +17,25 @@ class FakeRepository implements CatalogRepository {
 
   @override
   Future<List<Country>> getCountries() async => const [
-        Country(code: 'TZ', name: 'Tanzania', flag: ''),
         Country(code: 'KE', name: 'Kenya', flag: ''),
+        Country(code: 'TZ', name: 'Tanzania', flag: ''),
       ];
 
   @override
   Future<List<Channel>> getChannels(String countryCode) async => [
         for (var i = 0; i < 30; i++)
           Channel(
-            id: 'c$i',
+            id: '$countryCode-$i',
             name: 'Channel number $i with a long name',
             countryCode: countryCode,
             categories: const ['news', 'general'],
             streams: const [StreamSource(url: 'https://a/s.m3u8')],
           ),
       ];
+
+  @override
+  Future<List<Channel>> allChannels() async =>
+      [...await getChannels('KE'), ...await getChannels('TZ')];
 
   @override
   Future<void> refresh() async => refreshes++;
@@ -45,9 +52,12 @@ Future<FakeRepository> pumpHome(WidgetTester tester, Size size) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final repo = FakeRepository();
+  final db = AppDatabase.forTesting(NativeDatabase.memory());
+  addTearDown(db.close);
   await tester.pumpWidget(ProviderScope(
     overrides: [
       catalogRepositoryProvider.overrideWithValue(repo),
+      appDatabaseProvider.overrideWithValue(db),
       playbackProvider.overrideWith(IdlePlayback.new),
     ],
     child: FluentApp(theme: AppTheme.dark, home: const HomeScreen()),
@@ -56,19 +66,40 @@ Future<FakeRepository> pumpHome(WidgetTester tester, Size size) async {
   return repo;
 }
 
+Future<void> chooseTanzania(WidgetTester tester) async {
+  await tester.tap(find.text('Choose a country'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Tanzania'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   for (final size in const [Size(960, 600), Size(1280, 720), Size(700, 500)]) {
     testWidgets(
         'fits a ${size.width.toInt()}x${size.height.toInt()} window '
         'after picking a country', (tester) async {
       await pumpHome(tester, size);
-      await tester.tap(find.text('Tanzania'));
-      await tester.pumpAndSettle();
+      expect(find.text('Welcome to KayCast'), findsOneWidget);
+
+      await chooseTanzania(tester);
 
       expect(find.text('30 channels'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('search finds channels in every country', (tester) async {
+    await pumpHome(tester, const Size(1280, 720));
+    await chooseTanzania(tester);
+
+    await tester.tap(find.text('Search').first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextBox), 'number 5 ');
+    await tester.pumpAndSettle();
+
+    expect(find.text('2 channels in 2 countries'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('refresh reloads the channel data', (tester) async {
     final repo = await pumpHome(tester, const Size(1280, 720));

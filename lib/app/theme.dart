@@ -1,18 +1,37 @@
 import 'package:fluent_ui/fluent_ui.dart';
 
-/// The KayCast palette. Use these instead of new colours.
+/// The KayCast palette, taken from the logo. Use these instead of new
+/// colours.
 class AppColors {
   const AppColors._();
 
-  static const Color primary = Color(0xFF202B36);
-  static const Color surface = Color(0xFF303D49);
-  static const Color accent = Color(0xFFAAB4BD);
-  static const Color light = Color(0xFFE8ECEF);
+  /// Navy: the dark-mode background.
+  static const Color primary = Color(0xFF0B1426);
+
+  /// Raised navy: rows, inputs and buttons in dark mode.
+  static const Color surface = Color(0xFF16233F);
+
+  /// Secondary text and icons in dark mode (7:1 on [primary]).
+  static const Color accent = Color(0xFFA9B4C8);
+
+  /// Main text in dark mode.
+  static const Color light = Color(0xFFE8EDF6);
   static const Color white = Color(0xFFFFFFFF);
 
-  /// Between [primary] and [accent]: secondary text in light mode, readable
-  /// on white (6:1) and on [light] (5:1).
-  static const Color slate = Color(0xFF5A6570);
+  /// Secondary text in light mode, readable on white (6:1).
+  static const Color slate = Color(0xFF55617A);
+
+  /// Logo blue: selection, focus and the main button in light mode.
+  static const Color brand = Color(0xFF1463F3);
+
+  /// Logo cyan-blue: selection and focus in dark mode.
+  static const Color brandLight = Color(0xFF3DBBFF);
+
+  /// The LIVE badge.
+  static const Color live = Color(0xFFE5484D);
+
+  /// Warnings such as a slow or unstable stream.
+  static const Color warning = Color(0xFFF5A524);
 }
 
 /// The colours a screen uses, for the current light or dark mode.
@@ -24,6 +43,7 @@ class AppPalette {
     required this.text,
     required this.muted,
     required this.border,
+    required this.highlight,
   });
 
   /// App background.
@@ -41,6 +61,9 @@ class AppPalette {
   /// Subtle 1px borders.
   final Color border;
 
+  /// Brand blue for selected items and links.
+  final Color highlight;
+
   /// Faint tint for hovered controls.
   Color get hover => Color.alphaBlend(text.withValues(alpha: 0.06), surface);
 
@@ -52,15 +75,17 @@ class AppPalette {
     surface: AppColors.surface,
     text: AppColors.light,
     muted: AppColors.accent,
-    border: Color(0x1AE8ECEF),
+    border: Color(0x1AE8EDF6),
+    highlight: AppColors.brandLight,
   );
 
   static const AppPalette light = AppPalette(
     background: AppColors.white,
-    surface: AppColors.light,
+    surface: Color(0xFFEEF2F8),
     text: AppColors.primary,
     muted: AppColors.slate,
-    border: Color(0x1A202B36),
+    border: Color(0x1A0B1426),
+    highlight: AppColors.brand,
   );
 }
 
@@ -82,37 +107,34 @@ class AppTheme {
   static final FluentThemeData dark = _build(
     Brightness.dark,
     AppPalette.dark,
-    highlight: AppColors.accent,
     resources: const ResourceDictionary.dark(
       textFillColorPrimary: AppColors.light,
       textFillColorSecondary: AppColors.accent,
       solidBackgroundFillColorBase: AppColors.primary,
       cardBackgroundFillColorDefault: AppColors.surface,
-      cardStrokeColorDefault: Color(0x1AE8ECEF),
-      dividerStrokeColorDefault: Color(0x1AE8ECEF),
-      controlStrokeColorDefault: Color(0x1AE8ECEF),
+      cardStrokeColorDefault: Color(0x1AE8EDF6),
+      dividerStrokeColorDefault: Color(0x1AE8EDF6),
+      controlStrokeColorDefault: Color(0x1AE8EDF6),
     ),
   );
 
   static final FluentThemeData light = _build(
     Brightness.light,
     AppPalette.light,
-    highlight: AppColors.primary,
     resources: const ResourceDictionary.light(
       textFillColorPrimary: AppColors.primary,
       textFillColorSecondary: AppColors.slate,
       solidBackgroundFillColorBase: AppColors.white,
       cardBackgroundFillColorDefault: AppColors.white,
-      cardStrokeColorDefault: Color(0x1A202B36),
-      dividerStrokeColorDefault: Color(0x1A202B36),
-      controlStrokeColorDefault: Color(0x1A202B36),
+      cardStrokeColorDefault: Color(0x1A0B1426),
+      dividerStrokeColorDefault: Color(0x1A0B1426),
+      controlStrokeColorDefault: Color(0x1A0B1426),
     ),
   );
 
   static FluentThemeData _build(
     Brightness brightness,
     AppPalette palette, {
-    required Color highlight,
     required ResourceDictionary resources,
   }) {
     return FluentThemeData(
@@ -127,7 +149,7 @@ class AppTheme {
           'lighter',
           'lightest',
         ])
-          shade: highlight,
+          shade: AppColors.brand,
       }),
       scaffoldBackgroundColor: palette.background,
       micaBackgroundColor: palette.background,

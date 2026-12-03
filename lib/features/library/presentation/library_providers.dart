@@ -1,0 +1,82 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/database/database_provider.dart';
+import '../data/library_store.dart';
+
+final libraryStoreProvider = Provider<LibraryStore>(
+  (ref) => LibraryStore(ref.watch(appDatabaseProvider)),
+);
+
+/// Favorite channel ids, newest first.
+class Favorites extends AsyncNotifier<List<String>> {
+  @override
+  Future<List<String>> build() => ref.watch(libraryStoreProvider).favorites();
+
+  Future<void> toggle(String channelId) async {
+    final current = state.value ?? const <String>[];
+    final add = !current.contains(channelId);
+    state = AsyncData(
+        add ? [channelId, ...current] : ([...current]..remove(channelId)));
+    await ref.read(libraryStoreProvider).setFavorite(channelId, add);
+  }
+}
+
+final favoritesProvider =
+    AsyncNotifierProvider<Favorites, List<String>>(Favorites.new);
+
+/// Recently watched channel ids, newest first.
+class History extends AsyncNotifier<List<String>> {
+  @override
+  Future<List<String>> build() => ref.watch(libraryStoreProvider).history();
+
+  Future<void> add(String channelId) async {
+    final current = state.value ?? const <String>[];
+    state = AsyncData([
+      channelId,
+      ...current.where((id) => id != channelId),
+    ].take(LibraryStore.historyLimit).toList());
+    await ref.read(libraryStoreProvider).addToHistory(channelId);
+  }
+}
+
+final historyProvider =
+    AsyncNotifierProvider<History, List<String>>(History.new);
+
+/// Pinned country codes, in the order they were pinned.
+class PinnedCountries extends AsyncNotifier<List<String>> {
+  @override
+  Future<List<String>> build() =>
+      ref.watch(libraryStoreProvider).pinnedCountries();
+
+  Future<void> toggle(String code) async {
+    final current = state.value ?? const <String>[];
+    final add = !current.contains(code);
+    state =
+        AsyncData(add ? [...current, code] : ([...current]..remove(code)));
+    await ref.read(libraryStoreProvider).setPinned(code, add);
+  }
+}
+
+final pinnedCountriesProvider =
+    AsyncNotifierProvider<PinnedCountries, List<String>>(PinnedCountries.new);
+
+/// Channels found offline, with when that was last checked. A channel
+/// leaves this list as soon as it plays again.
+class OfflineChannels extends AsyncNotifier<Map<String, DateTime>> {
+  @override
+  Future<Map<String, DateTime>> build() =>
+      ref.watch(libraryStoreProvider).offlineChannels();
+
+  Future<void> set(String channelId, bool offline) async {
+    final current = state.value ?? const <String, DateTime>{};
+    if (!offline && !current.containsKey(channelId)) return;
+    final next = {...current}..remove(channelId);
+    if (offline) next[channelId] = DateTime.now().toUtc();
+    state = AsyncData(next);
+    await ref.read(libraryStoreProvider).setOffline(channelId, offline);
+  }
+}
+
+final offlineChannelsProvider =
+    AsyncNotifierProvider<OfflineChannels, Map<String, DateTime>>(
+        OfflineChannels.new);
