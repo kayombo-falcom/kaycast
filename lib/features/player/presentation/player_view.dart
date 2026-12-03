@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 
+import '../../../app/theme.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../catalog/domain/entities.dart';
 import '../../catalog/presentation/catalog_providers.dart';
@@ -83,35 +84,63 @@ class _PlayerViewState extends ConsumerState<PlayerView> {
     });
 
     final typography = FluentTheme.of(context).typography;
+    final palette = AppPalette.of(context);
     final channel = _channel;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(
-          child: Container(
-            color: const Color(0xFF000000),
-            child: channel == null
-                ? const Center(child: Text('Pick a channel to start watching'))
-                : Video(controller: _video, controls: NoVideoControls),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+            child: Container(
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                color: const Color(0xFF000000),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: palette.border),
+              ),
+              child: channel == null
+                  ? Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(FluentIcons.t_v_monitor,
+                              size: 40, color: AppColors.accent),
+                          const SizedBox(height: 12),
+                          Text('Pick a channel to start watching',
+                              style: typography.body
+                                  ?.copyWith(color: AppColors.accent)),
+                        ],
+                      ),
+                    )
+                  : Video(controller: _video, controls: NoVideoControls),
+            ),
           ),
         ),
         Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           child: Row(
             children: [
               StreamBuilder<bool>(
                 stream: _player.stream.playing,
                 initialData: false,
-                builder: (context, snap) => Button(
+                builder: (context, snap) => IconButton(
+                  icon: Icon(
+                    snap.data == true ? FluentIcons.pause : FluentIcons.play,
+                    size: 18,
+                  ),
                   onPressed: channel == null ? null : _player.playOrPause,
-                  child: Text(snap.data == true ? 'Pause' : 'Play'),
                 ),
               ),
               const SizedBox(width: 16),
-              const Text('Volume'),
+              Icon(
+                _volume == 0 ? FluentIcons.volume0 : FluentIcons.volume3,
+                size: 16,
+                color: palette.muted,
+              ),
               SizedBox(
-                width: 160,
+                width: 140,
                 child: Slider(
                   value: _volume,
                   max: 100,
@@ -121,14 +150,17 @@ class _PlayerViewState extends ConsumerState<PlayerView> {
                   },
                 ),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: 24),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(channel?.name ?? '', style: typography.bodyStrong),
-                    if (_status != null) Text(_status!),
+                    if (_status != null)
+                      Text(_status!,
+                          style: typography.caption
+                              ?.copyWith(color: palette.muted)),
                   ],
                 ),
               ),
