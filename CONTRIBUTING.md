@@ -16,11 +16,11 @@ flutter test
 | Branch | Purpose |
 | --- | --- |
 | `main` | Always builds and runs. Releases are tagged here. |
-| `develop` | Finished features waiting for the next release. |
+| `development` | Finished features waiting for the next release. |
 | `feature/<name>` | One task, for example `feature/favorites`. |
 | `fix/<name>` | One bug fix. |
 
-Open pull requests into `develop`.
+Open pull requests into `development`.
 
 ## Commit messages
 
