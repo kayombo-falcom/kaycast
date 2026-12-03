@@ -105,6 +105,9 @@ void main() {
     final repo = await pumpHome(tester, const Size(1280, 720));
     await tester.tap(find.byTooltip('Refresh channels'));
     await tester.pumpAndSettle();
+    // The message fades in after a short delay.
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
 
     expect(repo.refreshes, 1);
     expect(find.text('Channels updated'), findsOneWidget);
