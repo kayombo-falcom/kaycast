@@ -79,7 +79,7 @@ lib/
    └─ settings/           planned
 ```
 
-Each feature keeps its own `data`, `domain` and `presentation` folders. Screens talk to providers, providers talk to repositories, and only repositories touch the network or database. See [docs/architecture.md](docs/architecture.md).
+Each feature keeps its own `data`, `domain` and `presentation` folders. Screens talk to providers, providers talk to repositories, and only repositories touch the network or database. See [docs/architecture.md](docs/architecture.md) and the full [project plan](docs/PROJECT_PLAN.md) (tools, frameworks, libraries, API plan, database, roadmap).
 
 ## Build a release
 
