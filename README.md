@@ -1,6 +1,9 @@
 <div align="center">
 
-# KayCast
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/brand/svg/kaycast-logo-horizontal.svg">
+  <img alt="KayCast" src="assets/brand/svg/kaycast-logo-horizontal-on-light.svg" width="420">
+</picture>
 
 **Live TV from around the world, on your Windows PC.**
 

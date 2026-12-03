@@ -1,6 +1,7 @@
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/theme.dart';
 import '../../../shared/widgets/channel_logo.dart';
 import '../../../shared/widgets/message_view.dart';
 import 'catalog_providers.dart';
@@ -18,9 +19,14 @@ class ChannelList extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
           child: TextBox(
             placeholder: 'Search channels',
+            prefix: Padding(
+              padding: const EdgeInsetsDirectional.only(start: 10),
+              child: Icon(FluentIcons.search,
+                  size: 14, color: AppPalette.of(context).muted),
+            ),
             onChanged: (v) => ref.read(searchQueryProvider.notifier).set(v),
           ),
         ),
@@ -31,10 +37,14 @@ class ChannelList extends ConsumerWidget {
                   data: (list) => list.isEmpty
                       ? const MessageView('No channels found.')
                       : ListView.builder(
+                          padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
                           itemCount: list.length,
                           itemBuilder: (context, i) {
                             final c = list[i];
                             return ListTile.selectable(
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(6),
+                              ),
                               leading:
                                   ChannelLogo(url: c.logoUrl, name: c.name),
                               title: Text(c.name),
