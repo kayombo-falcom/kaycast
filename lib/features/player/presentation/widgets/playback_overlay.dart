@@ -46,7 +46,6 @@ class PlaybackOverlay extends ConsumerWidget {
               key: ValueKey(playback.phase),
               color: AppPalette.of(context).background.withValues(alpha: 0.92),
               alignment: Alignment.center,
-              // Scrolls when the player is too short for the message.
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(24),
                 child: content,

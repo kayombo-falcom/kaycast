@@ -4,8 +4,7 @@ import 'package:flutter/gestures.dart';
 import '../../app/theme.dart';
 import 'smooth_scroll_controller.dart';
 
-/// A rounded pill for filters such as categories. Selected: brand outline
-/// and tint.
+/// Rounded filter pill, for example a category.
 class FilterChip extends StatelessWidget {
   const FilterChip({
     super.key,
@@ -56,8 +55,7 @@ class FilterChip extends StatelessWidget {
   }
 }
 
-/// Filter chips in one horizontal line. Scrolls sideways when they don't
-/// fit: drag, or use the mouse wheel.
+/// Filter chips in one line that scrolls sideways by drag or mouse wheel.
 class FilterChipRow extends StatefulWidget {
   const FilterChipRow({super.key, required this.children});
 
@@ -76,7 +74,6 @@ class _FilterChipRowState extends State<FilterChipRow> {
     super.dispose();
   }
 
-  /// Turns the vertical wheel into sideways scrolling over the chips.
   void _onWheel(PointerSignalEvent event) {
     if (event is! PointerScrollEvent || !_scroll.hasClients) return;
     final position = _scroll.position;
@@ -92,8 +89,7 @@ class _FilterChipRowState extends State<FilterChipRow> {
       onPointerSignal: _onWheel,
       child: SizedBox(
         height: 34,
-        // Desktop lists ignore mouse drags by default; let the chips be
-        // dragged sideways too.
+        // Desktop lists ignore mouse drags by default.
         child: ScrollConfiguration(
           behavior: ScrollConfiguration.of(context)
               .copyWith(dragDevices: PointerDeviceKind.values.toSet()),

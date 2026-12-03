@@ -81,7 +81,7 @@ class _ChannelCollectionViewState extends ConsumerState<ChannelCollectionView> {
                           )
                     : ListView.builder(
                         controller: _scroll,
-                        // Right gutter keeps rows clear of the scrollbar.
+                        // Room for the scrollbar.
                         padding: const EdgeInsets.only(right: 16, bottom: 24),
                         itemExtent: 56,
                         itemCount: shown.length,

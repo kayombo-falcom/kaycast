@@ -3,15 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme.dart';
 import '../../../core/errors/failure.dart';
-import '../../../shared/widgets/empty_state.dart';
 import '../../catalog/presentation/catalog_providers.dart';
 import '../data/feedback_api.dart';
 
 final feedbackApiProvider =
     Provider<FeedbackApi>((ref) => FeedbackApi(ref.watch(dioProvider)));
 
-/// A message box that goes straight to the developer. The email is
-/// optional, only for people who want a reply.
+/// Message box to the developer; the email is optional, for a reply.
 Future<void> showFeedbackDialog(BuildContext context) => showDialog<void>(
       context: context,
       barrierDismissible: true,
@@ -74,17 +72,32 @@ class _FeedbackDialogState extends ConsumerState<_FeedbackDialog> {
     void close() => Navigator.of(context).pop();
 
     if (_sent) {
+      final email = _email.text.trim();
       return ContentDialog(
-        constraints: const BoxConstraints(maxWidth: 440),
-        content: EmptyState(
-          icon: FluentIcons.check_mark,
-          title: 'Message sent',
-          message: _email.text.trim().isEmpty
-              ? 'Thank you. Your message is on its way.'
-              : 'Thank you. You will get a reply at ${_email.text.trim()}.',
-          actionLabel: 'Close',
-          onAction: close,
+        constraints: const BoxConstraints(maxWidth: 360),
+        content: Row(
+          children: [
+            Icon(FluentIcons.completed_solid,
+                size: 24, color: palette.highlight),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Message sent', style: typography.bodyStrong),
+                  Text(
+                    email.isEmpty
+                        ? 'Thank you for your feedback.'
+                        : 'Thank you. The reply will go to $email.',
+                    style: typography.body?.copyWith(color: palette.muted),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
+        actions: [FilledButton(onPressed: close, child: const Text('Close'))],
       );
     }
 

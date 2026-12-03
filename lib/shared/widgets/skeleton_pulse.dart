@@ -1,8 +1,7 @@
 import 'package:fluent_ui/fluent_ui.dart';
 
-/// Gently pulses its child while content loads. One animation for the whole
-/// group of [SkeletonBox]es inside, so a full grid stays cheap. Still when
-/// Windows animations are turned off.
+/// Pulses a group of [SkeletonBox]es with one animation, so a full grid
+/// stays cheap. Still when Windows animations are off.
 class SkeletonPulse extends StatefulWidget {
   const SkeletonPulse({super.key, required this.child});
 

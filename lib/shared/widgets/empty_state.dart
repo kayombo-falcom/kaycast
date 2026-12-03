@@ -2,8 +2,7 @@ import 'package:fluent_ui/fluent_ui.dart';
 
 import '../../app/theme.dart';
 
-/// A page with nothing to show yet: icon, title, a short explanation and
-/// what to do next.
+/// Nothing to show yet: icon, title, short text and the next step.
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,
@@ -20,11 +19,9 @@ class EmptyState extends StatelessWidget {
   final String title;
   final String message;
 
-  /// The main next step, drawn as a filled button.
   final String? actionLabel;
   final VoidCallback? onAction;
 
-  /// Another way out, drawn as a link.
   final String? secondaryLabel;
   final VoidCallback? onSecondary;
 

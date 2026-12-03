@@ -5,8 +5,7 @@ import 'package:dio/dio.dart';
 import '../../../core/constants/app_info.dart';
 import '../../../core/errors/failure.dart';
 
-/// Sends feedback to the developer's inbox through Formspree, so the user
-/// never leaves the app. No server of our own.
+/// Sends feedback to the developer's inbox through Formspree.
 class FeedbackApi {
   FeedbackApi(this._dio);
 

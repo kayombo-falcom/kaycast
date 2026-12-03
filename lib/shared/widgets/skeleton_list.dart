@@ -4,8 +4,7 @@ import '../../app/theme.dart';
 import 'skeleton_box.dart';
 import 'skeleton_pulse.dart';
 
-/// Loading placeholder for a list of channel or country rows: logo tile,
-/// name and a shorter second line, at the real row height.
+/// Placeholder rows at the real row height.
 class SkeletonList extends StatelessWidget {
   const SkeletonList({super.key, this.rows = 8, this.rowHeight = 56});
 

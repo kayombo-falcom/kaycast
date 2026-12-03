@@ -100,7 +100,7 @@ class _SearchViewState extends ConsumerState<SearchView> {
                 ),
               ],
             );
-            // Narrow window: the scope buttons go under the search box.
+            // Narrow window: scope chips go under the search box.
             return constraints.maxWidth < 560
                 ? Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -189,7 +189,7 @@ class _SearchViewState extends ConsumerState<SearchView> {
                     : groups.take(_firstGroups).toList();
                 return ListView(
                   controller: _scroll,
-                  // Right gutter keeps rows clear of the scrollbar.
+                  // Room for the scrollbar.
                   padding: const EdgeInsets.only(right: 16, bottom: 24),
                   children: [
                     Text(

@@ -8,10 +8,8 @@ import '../player_providers.dart';
 import 'play_pause_button.dart';
 import 'video_surface.dart';
 
-/// Keeps the channel in view while browsing: a small video card that
-/// starts in the bottom-right corner and can be dragged anywhere on the
-/// page. Expand opens the player, shrink folds it to a slim bar, close
-/// stops playback. Fills its parent; only the card takes clicks.
+/// Draggable video card shown while browsing, so the channel stays in view.
+/// Fills its parent; only the card takes clicks.
 class MiniPlayer extends ConsumerStatefulWidget {
   const MiniPlayer({super.key});
 
@@ -20,20 +18,17 @@ class MiniPlayer extends ConsumerStatefulWidget {
 }
 
 class _MiniPlayerState extends ConsumerState<MiniPlayer> {
-  /// Space kept between the card and the page edges.
   static const double _margin = 12;
 
   final _cardKey = GlobalKey();
   bool _shrunk = false;
 
-  /// The card's distance from the right and bottom edges.
+  /// Distance from the right and bottom edges.
   Offset _gap = const Offset(20, 20);
 
-  /// The card's size, measured while dragging: sizes can't be read while
-  /// the page is being built.
+  /// Measured while dragging; sizes can't be read during build.
   Size _cardSize = const Size(320, 240);
 
-  /// Keeps the whole card inside [area].
   Offset _clamp(Offset gap, Size area) {
     final card = _cardSize;
     double fit(double value, double room) =>

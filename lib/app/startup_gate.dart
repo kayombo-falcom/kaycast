@@ -166,7 +166,6 @@ class _SplashState extends State<_Splash> with SingleTickerProviderStateMixin {
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  // Soft blue glow behind the logo.
                   Positioned(
                     left: 30,
                     top: 40,
@@ -200,7 +199,6 @@ class _SplashState extends State<_Splash> with SingleTickerProviderStateMixin {
                   _layer('lower', _step(0.23, 0.44),
                       from: const Offset(50, 50)),
                   _layer('play', play, scaleFrom: 0.3),
-                  // One ring pulse as the play button lands.
                   Positioned(
                     left: 62,
                     top: 62,
@@ -228,7 +226,6 @@ class _SplashState extends State<_Splash> with SingleTickerProviderStateMixin {
               ),
             ),
             const SizedBox(height: 28),
-            // Wide letter spacing tightens as the name settles.
             AnimatedBuilder(
               animation: name,
               builder: (context, child) => Opacity(

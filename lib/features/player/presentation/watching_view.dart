@@ -93,8 +93,6 @@ class WatchingView extends ConsumerWidget {
             ),
           ),
         ),
-        // The channel list only when the video still gets room; Up and
-        // Down switch channels either way.
         if (MediaQuery.sizeOf(context).width >= _listMinWindowWidth) ...[
           Container(width: 1, color: palette.border),
           const SizedBox(width: 320, child: ChannelList()),

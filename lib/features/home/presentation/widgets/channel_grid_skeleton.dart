@@ -4,8 +4,7 @@ import '../../../../app/theme.dart';
 import '../../../../shared/widgets/skeleton_box.dart';
 import '../../../../shared/widgets/skeleton_pulse.dart';
 
-/// Loading placeholder for the Home grid, in the shape of channel cards.
-/// Uses the same grid sizes as the real cards, so nothing jumps on load.
+/// Home grid placeholder; same grid as the real cards, so nothing jumps.
 class ChannelGridSkeleton extends StatelessWidget {
   const ChannelGridSkeleton({super.key, this.cards = 10});
 

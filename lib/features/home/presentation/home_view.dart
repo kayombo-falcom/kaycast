@@ -21,9 +21,8 @@ import 'widgets/channel_card.dart';
 import 'widgets/channel_grid_skeleton.dart';
 import 'widgets/home_hero.dart';
 
-/// Home: Continue watching (or a featured channel), category filters, the
-/// selected country's channels and news from other countries. Shows the
-/// welcome screen until a country is chosen.
+/// Home: hero, categories and channel grids. Shows the welcome screen until
+/// a country is chosen.
 class HomeView extends ConsumerStatefulWidget {
   const HomeView({super.key});
 
@@ -75,11 +74,11 @@ class _HomeViewState extends ConsumerState<HomeView> {
         ? all
         : all.where((c) => c.categories.contains(_category)).toList();
 
-    // Hero: the last channel watched, else this country's first working one.
+    // Last watched, else the first working channel.
     final lastId = ref.watch(historyProvider).value?.firstOrNull;
     final last = lastId == null ? null : allChannels?[lastId];
     final featured = all.where((c) => !offline.containsKey(c.id)).firstOrNull;
-    // Hidden while searching, so matches show right under the search box.
+    // Hidden while searching, so matches sit right under the search box.
     final hero = query.isEmpty ? last ?? featured : null;
 
     final worldNews = query.isEmpty && _category == null
