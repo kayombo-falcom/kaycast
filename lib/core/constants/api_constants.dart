@@ -14,6 +14,9 @@ class ApiConstants {
   static const Duration connectTimeout = Duration(seconds: 20);
   static const Duration receiveTimeout = Duration(seconds: 60);
 
+  /// How old the cached catalog may get before it is downloaded again.
+  static const Duration cacheMaxAge = Duration(hours: 24);
+
   /// How long a stream may try to start before the next one is tried.
   static const Duration streamStartTimeout = Duration(seconds: 10);
 }

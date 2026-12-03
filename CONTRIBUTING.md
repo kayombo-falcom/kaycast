@@ -41,6 +41,19 @@ docs: update setup steps
 - Run `dart format .` before committing.
 - Add or update tests in `test/`, using the same folder path as the code.
 
+## Updating tools and packages
+
+Use the latest **stable** versions only. Full policy: [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md#1b-versions-and-updates).
+
+```powershell
+flutter channel stable
+flutter upgrade          # every 1 to 2 months
+flutter pub outdated     # see which packages have new versions
+flutter pub upgrade      # minor updates
+```
+
+Always commit `pubspec.lock`. Merge Dependabot pull requests only when the build is green.
+
 ## Pull requests
 
 1. Keep each pull request to one change.
