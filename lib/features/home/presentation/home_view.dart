@@ -70,7 +70,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
     final query = ref.watch(searchQueryProvider).trim();
 
     final all = channels.value ?? const <Channel>[];
-    final categories = topCategories(all, 8);
+    final categories = topCategories(all);
     final shown = _category == null
         ? all
         : all.where((c) => c.categories.contains(_category)).toList();

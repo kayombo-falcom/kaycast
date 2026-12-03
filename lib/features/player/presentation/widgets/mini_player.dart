@@ -8,9 +8,10 @@ import '../player_providers.dart';
 import 'play_pause_button.dart';
 import 'video_surface.dart';
 
-/// Keeps the channel in view while browsing: a small video card in the
-/// corner. Expand opens the player, shrink folds it to a slim bar, close
-/// stops playback.
+/// Keeps the channel in view while browsing: a small video card that
+/// starts in the bottom-right corner and can be dragged anywhere on the
+/// page. Expand opens the player, shrink folds it to a slim bar, close
+/// stops playback. Fills its parent; only the card takes clicks.
 class MiniPlayer extends ConsumerStatefulWidget {
   const MiniPlayer({super.key});
 
@@ -19,7 +20,23 @@ class MiniPlayer extends ConsumerStatefulWidget {
 }
 
 class _MiniPlayerState extends ConsumerState<MiniPlayer> {
+  /// Space kept between the card and the page edges.
+  static const double _margin = 12;
+
+  final _cardKey = GlobalKey();
   bool _shrunk = false;
+
+  /// The card's distance from the right and bottom edges.
+  Offset _gap = const Offset(20, 20);
+
+  /// Keeps the whole card inside [area].
+  Offset _clamp(Offset gap, Size area) {
+    final card = _cardKey.currentContext?.size ?? const Size(320, 240);
+    double fit(double value, double room) =>
+        value.clamp(_margin, (room - _margin).clamp(_margin, double.infinity));
+    return Offset(fit(gap.dx, area.width - card.width),
+        fit(gap.dy, area.height - card.height));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +57,8 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
           ),
         );
 
-    return AnimatedContainer(
+    final card = AnimatedContainer(
+      key: _cardKey,
       duration: kAppTransition,
       curve: Curves.easeOutCubic,
       width: _shrunk ? 280 : 320,
@@ -107,5 +125,26 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
         ],
       ),
     );
+
+    return LayoutBuilder(builder: (context, box) {
+      final area = box.biggest;
+      final gap = _clamp(_gap, area);
+      return Stack(
+        children: [
+          Positioned(
+            right: gap.dx,
+            bottom: gap.dy,
+            child: MouseRegion(
+              cursor: SystemMouseCursors.move,
+              child: GestureDetector(
+                onPanUpdate: (details) =>
+                    setState(() => _gap = _clamp(gap - details.delta, area)),
+                child: card,
+              ),
+            ),
+          ),
+        ],
+      );
+    });
   }
 }

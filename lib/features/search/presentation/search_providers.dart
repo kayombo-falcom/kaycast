@@ -4,8 +4,8 @@ import '../../catalog/domain/entities.dart';
 import '../../catalog/presentation/catalog_providers.dart';
 import '../../library/presentation/library_providers.dart';
 
-/// The [limit] most common categories in [channels], most common first.
-List<String> topCategories(List<Channel> channels, int limit) {
+/// Every category in [channels], most common first.
+List<String> topCategories(List<Channel> channels) {
   final counts = <String, int>{};
   for (final c in channels) {
     for (final category in c.categories) {
@@ -14,12 +14,16 @@ List<String> topCategories(List<Channel> channels, int limit) {
   }
   final sorted = counts.keys.toList()
     ..sort((a, b) => counts[b]!.compareTo(counts[a]!));
-  return sorted.take(limit).toList();
+  return sorted;
 }
+
+/// Names people search for, where the iptv-org id reads differently.
+const _categoryNames = {'animation': 'Cartoons'};
 
 /// iptv-org category ids are lower case, for example `news`.
 String categoryLabel(String id) =>
-    id.isEmpty ? id : id[0].toUpperCase() + id.substring(1);
+    _categoryNames[id] ??
+    (id.isEmpty ? id : id[0].toUpperCase() + id.substring(1));
 
 class SearchOptions {
   const SearchOptions({
@@ -100,7 +104,9 @@ final searchResultsProvider = FutureProvider<List<SearchGroup>>((ref) async {
     final countryName = countries[c.countryCode]?.name.toLowerCase() ?? '';
     if (query.isNotEmpty &&
         !c.name.toLowerCase().contains(query) &&
-        !c.categories.any((cat) => cat.contains(query)) &&
+        !c.categories.any((cat) =>
+            cat.contains(query) ||
+            categoryLabel(cat).toLowerCase().contains(query)) &&
         !countryName.contains(query)) {
       continue;
     }

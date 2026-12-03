@@ -2,6 +2,7 @@ import 'package:fluent_ui/fluent_ui.dart';
 
 import '../../../../app/theme.dart';
 import '../../../catalog/domain/entities.dart';
+import '../../../search/presentation/search_providers.dart';
 import 'live_badge.dart';
 
 /// A channel in the Home grid: large logo tile with a LIVE or Offline
@@ -98,7 +99,7 @@ class ChannelCard extends StatelessWidget {
                     ? 'Offline right now'
                     : channel.categories.isEmpty
                         ? ' '
-                        : channel.categories.join(', '),
+                        : channel.categories.map(categoryLabel).join(', '),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: typography.caption?.copyWith(color: palette.muted),

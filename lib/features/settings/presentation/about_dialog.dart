@@ -66,7 +66,6 @@ class _AboutDialog extends StatelessWidget {
             Wrap(
               children: [
                 link('Portfolio', AppInfo.portfolioUrl),
-                link('Source code', AppInfo.sourceUrl),
                 link('Report a problem', AppInfo.issuesUrl),
               ],
             ),
@@ -74,11 +73,10 @@ class _AboutDialog extends StatelessWidget {
             Text('Credits', style: typography.bodyStrong),
             const SizedBox(height: 4),
             Text(
-              'Channel list from the public iptv-org database. Each stream '
-              'belongs to its broadcaster; KayCast hosts no video.',
+              'Each stream belongs to its broadcaster. KayCast hosts no '
+              'video.',
               style: muted,
             ),
-            link('iptv-org', AppInfo.channelDataUrl),
             Text('Video playback by media_kit and mpv.', style: muted),
             const SizedBox(height: 16),
             Text(

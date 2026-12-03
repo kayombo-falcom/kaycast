@@ -72,8 +72,7 @@ class HomeScreen extends ConsumerWidget {
                           ),
                           // The channel keeps playing while browsing.
                           if (!fullscreen && view != AppView.watching)
-                            const Positioned(
-                                right: 20, bottom: 20, child: MiniPlayer()),
+                            const Positioned.fill(child: MiniPlayer()),
                         ],
                       ),
                     ),

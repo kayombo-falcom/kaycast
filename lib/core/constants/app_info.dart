@@ -12,8 +12,6 @@ class AppInfo {
 
   static const String portfolioUrl = 'https://hirorims.netlify.app';
   static const String profileUrl = 'https://github.com/kayombo-falcom';
-  static const String sourceUrl = 'https://github.com/kayombo-falcom/kaycast';
   static const String issuesUrl =
       'https://github.com/kayombo-falcom/kaycast/issues';
-  static const String channelDataUrl = 'https://github.com/iptv-org/iptv';
 }

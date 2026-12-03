@@ -20,7 +20,7 @@ class StartupGate extends ConsumerStatefulWidget {
 
 class _StartupGateState extends ConsumerState<StartupGate> {
   /// Long enough for the logo to finish building itself.
-  static const _minSplash = Duration(milliseconds: 2100);
+  static const _minSplash = Duration(milliseconds: 3100);
 
   bool _ready = false;
   Object? _error;
@@ -85,7 +85,7 @@ class _Splash extends StatefulWidget {
 class _SplashState extends State<_Splash> with SingleTickerProviderStateMixin {
   late final _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 2400),
+    duration: const Duration(milliseconds: 3600),
   );
 
   @override

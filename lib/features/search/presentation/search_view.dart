@@ -59,8 +59,7 @@ class _SearchViewState extends ConsumerState<SearchView> {
         .firstOrNull
         ?.name;
     final allChannels = ref.watch(allChannelsProvider).value;
-    final categories =
-        topCategories(allChannels?.values.toList() ?? const [], 8);
+    final categories = topCategories(allChannels?.values.toList() ?? const []);
     final typography = FluentTheme.of(context).typography;
     final palette = AppPalette.of(context);
 
@@ -190,7 +189,8 @@ class _SearchViewState extends ConsumerState<SearchView> {
                     : groups.take(_firstGroups).toList();
                 return ListView(
                   controller: _scroll,
-                  padding: const EdgeInsets.only(bottom: 24),
+                  // Right gutter keeps rows clear of the scrollbar.
+                  padding: const EdgeInsets.only(right: 16, bottom: 24),
                   children: [
                     Text(
                       '$count ${count == 1 ? 'channel' : 'channels'} in '
@@ -256,10 +256,24 @@ class _SearchViewState extends ConsumerState<SearchView> {
                       const SizedBox(height: 16),
                     ],
                     if (shown.length < groups.length)
-                      Button(
-                        onPressed: () => setState(() => _showAll = true),
-                        child: Text(
-                            'Show ${groups.length - shown.length} more countries'),
+                      Center(
+                        child: Button(
+                          onPressed: () => setState(() => _showAll = true),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 6),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text('Show ${groups.length - shown.length} '
+                                    'more countries'),
+                                const SizedBox(width: 10),
+                                Icon(FluentIcons.chevron_down,
+                                    size: 10, color: palette.muted),
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
                   ],
                 );
