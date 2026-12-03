@@ -71,37 +71,50 @@ class _SearchViewState extends ConsumerState<SearchView> {
         children: [
           Text('Search', style: typography.title),
           const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: SearchBox(
-                  controller: _text,
-                  autofocus: true,
-                  placeholder: 'Channel, category or country',
-                  onChanged: (v) => _update(options.copyWith(query: v)),
-                  onSubmitted: (_) {
-                    final first =
-                        results.value?.firstOrNull?.channels.firstOrNull;
-                    if (first != null) watchChannel(ref, first);
-                  },
+          LayoutBuilder(builder: (context, constraints) {
+            final search = SearchBox(
+              controller: _text,
+              autofocus: true,
+              placeholder: 'Channel, category or country',
+              onChanged: (v) => _update(options.copyWith(query: v)),
+              onSubmitted: (_) {
+                final first = results.value?.firstOrNull?.channels.firstOrNull;
+                if (first != null) watchChannel(ref, first);
+              },
+            );
+            final scope = Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                if (homeName != null)
+                  FilterChip(
+                    label: 'In $homeName',
+                    selected: !options.allCountries,
+                    onPressed: () =>
+                        _update(options.copyWith(allCountries: false)),
+                  ),
+                FilterChip(
+                  label: 'All countries',
+                  selected: options.allCountries || homeName == null,
+                  onPressed: () =>
+                      _update(options.copyWith(allCountries: true)),
                 ),
-              ),
-              const SizedBox(width: 8),
-              if (homeName != null)
-                ToggleButton(
-                  checked: !options.allCountries,
-                  onChanged: (_) =>
-                      _update(options.copyWith(allCountries: false)),
-                  child: Text('In $homeName'),
-                ),
-              const SizedBox(width: 4),
-              ToggleButton(
-                checked: options.allCountries || homeName == null,
-                onChanged: (_) => _update(options.copyWith(allCountries: true)),
-                child: const Text('All countries'),
-              ),
-            ],
-          ),
+              ],
+            );
+            // Narrow window: the scope buttons go under the search box.
+            return constraints.maxWidth < 560
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [search, const SizedBox(height: 8), scope],
+                  )
+                : Row(
+                    children: [
+                      Expanded(child: search),
+                      const SizedBox(width: 8),
+                      scope,
+                    ],
+                  );
+          }),
           const SizedBox(height: 12),
           Row(
             children: [

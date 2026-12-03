@@ -150,7 +150,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
               )
             else if (channels.isLoading && query.isEmpty)
               const SkeletonPulse(
-                child: SkeletonBox(height: 260, radius: 20),
+                child: SkeletonBox(height: 260, radius: AppRadius.large),
               ),
             if (categories.isNotEmpty) ...[
               const SizedBox(height: 24),

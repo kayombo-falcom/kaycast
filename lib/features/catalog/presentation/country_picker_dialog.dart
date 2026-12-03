@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/navigation.dart';
 import '../../../app/theme.dart';
 import '../../../core/constants/regions.dart';
+import '../../../shared/widgets/filter_chip.dart';
 import '../../../shared/widgets/message_view.dart';
 import '../../../shared/widgets/search_box.dart';
 import '../../../shared/widgets/selectable_row.dart';
@@ -97,18 +98,14 @@ class _PickerState extends ConsumerState<_Picker> {
           },
         ),
         const SizedBox(height: 12),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            for (final region in [null, ...regionNames])
-              ToggleButton(
-                checked: _region == region,
-                onChanged: (_) => setState(() => _region = region),
-                child: Text(region ?? 'All regions'),
-              ),
-          ],
-        ),
+        FilterChipRow(children: [
+          for (final region in [null, ...regionNames])
+            FilterChip(
+              label: region ?? 'All regions',
+              selected: _region == region,
+              onPressed: () => setState(() => _region = region),
+            ),
+        ]),
         const SizedBox(height: 12),
         Expanded(
           child: countries.when(

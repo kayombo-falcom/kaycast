@@ -73,12 +73,18 @@ Future<FakeRepository> pumpHome(WidgetTester tester, Size size) async {
 Future<void> chooseTanzania(WidgetTester tester) async {
   await tester.tap(find.text('Choose a country'));
   await tester.pumpAndSettle();
+  await tester.enterText(find.byType(TextBox).last, 'Tan');
+  await tester.pumpAndSettle();
   await tester.tap(find.text('Tanzania'));
   await tester.pumpAndSettle();
 }
 
 void main() {
-  for (final size in const [Size(960, 600), Size(1280, 720), Size(700, 500)]) {
+  for (final size in const [
+    Size(640, 440),
+    Size(960, 600),
+    Size(1280, 720),
+  ]) {
     testWidgets(
         'fits a ${size.width.toInt()}x${size.height.toInt()} window '
         'after picking a country', (tester) async {
@@ -98,6 +104,17 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('every page fits the smallest window', (tester) async {
+    await pumpHome(tester, const Size(640, 440));
+    await chooseTanzania(tester);
+
+    for (final page in ['Search', 'Favorites', 'Recently watched', 'Home']) {
+      await tester.tap(find.text(page).first);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: page);
+    }
+  });
 
   testWidgets('search finds channels in every country', (tester) async {
     await pumpHome(tester, const Size(1280, 720));

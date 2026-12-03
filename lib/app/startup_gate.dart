@@ -5,11 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../features/catalog/presentation/catalog_providers.dart';
 import '../features/library/presentation/library_providers.dart';
+import '../features/settings/presentation/theme_mode_provider.dart';
 import 'home_screen.dart';
 import 'theme.dart';
 
 /// Shows the animated logo while the channel list loads, then the app.
-/// Reopens the country chosen last time.
+/// Reopens the country and theme chosen last time.
 class StartupGate extends ConsumerStatefulWidget {
   const StartupGate({super.key});
 
@@ -41,10 +42,12 @@ class _StartupGateState extends ConsumerState<StartupGate> {
   }
 
   Future<void> _load() async {
+    final store = ref.read(libraryStoreProvider);
+    ref
+        .read(themeModeProvider.notifier)
+        .restore(await store.setting(AppThemeMode.settingKey));
     final countries = await ref.read(countriesProvider.future);
-    final saved = await ref
-        .read(libraryStoreProvider)
-        .setting(SelectedCountry.settingKey);
+    final saved = await store.setting(SelectedCountry.settingKey);
     if (saved != null && countries.any((c) => c.code == saved)) {
       ref.read(selectedCountryProvider.notifier).select(saved);
     }

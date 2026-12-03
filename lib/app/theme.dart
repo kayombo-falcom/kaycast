@@ -92,12 +92,25 @@ class AppPalette {
   );
 }
 
-/// Corner radii, so every control has the same soft shape.
+/// Corner radii, so every surface has the same soft shape. Use these
+/// instead of numbers.
 class AppRadius {
   const AppRadius._();
 
+  /// Badges, logo tiles and skeleton text lines.
+  static const double small = 6;
+
+  /// Buttons, inputs and list rows.
   static const double control = 8;
+
+  /// Cards, thumbnails, the player and pop-ups.
   static const double panel = 12;
+
+  /// Large feature panels such as the Home hero.
+  static const double large = 16;
+
+  /// Fully rounded ends: chips and the LIVE pill.
+  static const double pill = 999;
 }
 
 /// Duration for small UI transitions.

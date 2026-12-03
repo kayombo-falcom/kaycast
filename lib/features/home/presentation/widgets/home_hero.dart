@@ -47,7 +47,7 @@ class HomeHero extends ConsumerWidget {
             duration: kAppTransition,
             decoration: BoxDecoration(
               color: palette.surface,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(AppRadius.panel),
               border: Border.all(
                 width: 2,
                 color: states.contains(WidgetState.hovered)
@@ -75,7 +75,7 @@ class HomeHero extends ConsumerWidget {
                           horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
                         color: const Color(0x80000000),
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(AppRadius.small),
                       ),
                       child: Text(quality,
                           style: const TextStyle(
@@ -91,8 +91,8 @@ class HomeHero extends ConsumerWidget {
                     child: Container(
                       width: 68,
                       height: 68,
-                      decoration: const BoxDecoration(
-                        color: Color(0x40000000),
+                      decoration: BoxDecoration(
+                        color: palette.highlight.withValues(alpha: 0.9),
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(FluentIcons.play_solid,
@@ -128,7 +128,8 @@ class HomeHero extends ConsumerWidget {
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 color: AppColors.white,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(AppRadius.panel),
+                border: Border.all(color: palette.border),
               ),
               child: _Logo(channel: channel, fallbackSize: 22),
             ),
@@ -203,7 +204,7 @@ class HomeHero extends ConsumerWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: palette.surface.withValues(alpha: 0.45),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadius.large),
         border: Border.all(color: palette.border),
       ),
       child: LayoutBuilder(

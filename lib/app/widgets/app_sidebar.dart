@@ -6,6 +6,7 @@ import '../../features/catalog/presentation/country_picker_dialog.dart';
 import '../../features/catalog/presentation/sidebar/country_code_badge.dart';
 import '../../features/catalog/presentation/sidebar/refresh_button.dart';
 import '../../features/library/presentation/library_providers.dart';
+import '../../features/settings/presentation/about_dialog.dart';
 import '../../features/settings/presentation/theme_toggle.dart';
 import '../../shared/widgets/selectable_row.dart';
 import '../navigation.dart';
@@ -97,8 +98,20 @@ class AppSidebar extends ConsumerWidget {
           decoration: BoxDecoration(
             border: Border(top: BorderSide(color: palette.border)),
           ),
-          child: const Row(
-            children: [RefreshButton(), SizedBox(width: 4), ThemeToggle()],
+          child: Row(
+            children: [
+              const RefreshButton(),
+              const SizedBox(width: 4),
+              const ThemeToggle(),
+              const Spacer(),
+              Tooltip(
+                message: 'About KayCast',
+                child: IconButton(
+                  icon: Icon(FluentIcons.info, size: 16, color: palette.muted),
+                  onPressed: () => showAboutKayCast(context),
+                ),
+              ),
+            ],
           ),
         ),
       ],

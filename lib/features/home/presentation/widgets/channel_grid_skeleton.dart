@@ -36,12 +36,12 @@ class ChannelGridSkeleton extends StatelessWidget {
             const SizedBox(height: 10),
             FractionallySizedBox(
               widthFactor: 0.55 + (i * 37 % 30) / 100,
-              child: const SkeletonBox(height: 12, radius: 4),
+              child: const SkeletonBox(height: 12, radius: AppRadius.small),
             ),
             const SizedBox(height: 8),
             FractionallySizedBox(
               widthFactor: 0.35 + (i * 23 % 25) / 100,
-              child: const SkeletonBox(height: 10, radius: 4),
+              child: const SkeletonBox(height: 10, radius: AppRadius.small),
             ),
           ],
         ),

@@ -1,6 +1,7 @@
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:window_manager/window_manager.dart';
 
+import '../../shared/widgets/app_logo.dart';
 import '../theme.dart';
 
 /// The window's title bar: app name on the left (drag to move the window),
@@ -24,7 +25,7 @@ class TopBar extends StatelessWidget {
         backgroundColor: palette.background,
         title: Row(
           children: [
-            Icon(FluentIcons.t_v_monitor, size: 16, color: palette.muted),
+            const AppLogo(size: 18),
             const SizedBox(width: 8),
             Text('KayCast', style: theme.typography.bodyStrong),
           ],

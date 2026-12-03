@@ -17,7 +17,7 @@ class CountryCodeBadge extends StatelessWidget {
       height: 22,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(AppRadius.small),
         border: Border.all(color: palette.border),
       ),
       child: Text(

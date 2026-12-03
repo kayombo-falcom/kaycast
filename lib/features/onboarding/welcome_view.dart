@@ -4,6 +4,7 @@ import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme.dart';
+import '../../shared/widgets/app_logo.dart';
 import '../catalog/presentation/catalog_providers.dart';
 import '../catalog/presentation/country_picker_dialog.dart';
 
@@ -31,7 +32,7 @@ class WelcomeView extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Image.asset('assets/icons/kaycast-mark.png', width: 72),
+              const AppLogo(size: 72),
               const SizedBox(height: 16),
               Text('Welcome to KayCast', style: typography.title),
               const SizedBox(height: 8),

@@ -40,7 +40,7 @@ class FilterChip extends StatelessWidget {
                   : states.contains(WidgetState.hovered)
                       ? palette.surface
                       : palette.surface.withValues(alpha: 0),
-              borderRadius: BorderRadius.circular(999),
+              borderRadius: BorderRadius.circular(AppRadius.pill),
               border: Border.all(
                   color: selected ? palette.highlight : palette.border),
             ),

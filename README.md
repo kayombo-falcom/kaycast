@@ -118,4 +118,8 @@ KayCast does not host or provide any video content. Channel information and stre
 
 ## License
 
-[MIT](LICENSE) © 2026 kayombo-falcom
+[MIT](LICENSE) © 2026 Hirorims Kayombo
+
+---
+
+<p align="center">Made by <a href="https://github.com/kayombo-falcom">Hirorims Kayombo</a> · <a href="https://hirorims.netlify.app">Portfolio</a></p>

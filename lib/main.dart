@@ -12,7 +12,8 @@ void main() {
   // The app draws its own title bar (see TopBar).
   final window = WindowManager.instance.getCurrent();
   window?.titleBarStyle = TitleBarStyle.hidden;
-  window?.minimumSize = const Size(960, 600).toNative();
+  // Small enough for a 1280x800 screen at 150% scaling.
+  window?.minimumSize = const Size(640, 440).toNative();
 
   runApp(const ProviderScope(child: KayCastApp()));
 }

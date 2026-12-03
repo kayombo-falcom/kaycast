@@ -14,6 +14,9 @@ import 'player_view.dart';
 class WatchingView extends ConsumerWidget {
   const WatchingView({super.key});
 
+  /// Below this window width the side channel list is hidden.
+  static const double _listMinWindowWidth = 1000;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (ref.watch(fullscreenProvider)) return const PlayerView();
@@ -90,8 +93,12 @@ class WatchingView extends ConsumerWidget {
             ),
           ),
         ),
-        Container(width: 1, color: palette.border),
-        const SizedBox(width: 320, child: ChannelList()),
+        // The channel list only when the video still gets room; Up and
+        // Down switch channels either way.
+        if (MediaQuery.sizeOf(context).width >= _listMinWindowWidth) ...[
+          Container(width: 1, color: palette.border),
+          const SizedBox(width: 320, child: ChannelList()),
+        ],
       ],
     );
   }

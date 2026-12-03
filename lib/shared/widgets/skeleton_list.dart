@@ -1,5 +1,6 @@
 import 'package:fluent_ui/fluent_ui.dart';
 
+import '../../app/theme.dart';
 import 'skeleton_box.dart';
 import 'skeleton_pulse.dart';
 
@@ -23,7 +24,7 @@ class SkeletonList extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10),
           child: Row(
             children: [
-              const SkeletonBox(width: 44, height: 32, radius: 6),
+              const SkeletonBox(width: 44, height: 32, radius: AppRadius.small),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -33,13 +34,15 @@ class SkeletonList extends StatelessWidget {
                     // Varied widths look like real names.
                     FractionallySizedBox(
                       widthFactor: 0.5 + (i * 37 % 40) / 100,
-                      child: const SkeletonBox(height: 12, radius: 4),
+                      child: const SkeletonBox(
+                          height: 12, radius: AppRadius.small),
                     ),
                     if (rowHeight > 44) ...[
                       const SizedBox(height: 8),
                       FractionallySizedBox(
                         widthFactor: 0.3 + (i * 23 % 25) / 100,
-                        child: const SkeletonBox(height: 10, radius: 4),
+                        child: const SkeletonBox(
+                            height: 10, radius: AppRadius.small),
                       ),
                     ],
                   ],

@@ -21,7 +21,7 @@ class ChannelLogo extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: palette.surface,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(AppRadius.small),
         border: Border.all(color: palette.border),
       ),
       child: logo == null

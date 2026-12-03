@@ -38,20 +38,20 @@ class PlaybackOverlay extends ConsumerWidget {
       _ => null,
     };
 
-    return FluentTheme(
-      data: AppTheme.dark,
-      child: AnimatedSwitcher(
-        duration: kAppTransition,
-        child: content == null
-            ? const SizedBox.shrink()
-            : Container(
-                key: ValueKey(playback.phase),
-                color: const Color(0xE6050B18),
-                alignment: Alignment.center,
+    return AnimatedSwitcher(
+      duration: kAppTransition,
+      child: content == null
+          ? const SizedBox.shrink()
+          : Container(
+              key: ValueKey(playback.phase),
+              color: AppPalette.of(context).background.withValues(alpha: 0.92),
+              alignment: Alignment.center,
+              // Scrolls when the player is too short for the message.
+              child: SingleChildScrollView(
                 padding: const EdgeInsets.all(24),
                 child: content,
               ),
-      ),
+            ),
     );
   }
 }
@@ -92,7 +92,8 @@ class _Loading extends StatelessWidget {
         Text(title, style: typography.bodyStrong, textAlign: TextAlign.center),
         const SizedBox(height: 4),
         Text(detail,
-            style: typography.caption?.copyWith(color: AppColors.accent)),
+            style: typography.caption
+                ?.copyWith(color: AppPalette.of(context).muted)),
       ],
     );
   }
@@ -124,7 +125,8 @@ class _Offline extends ConsumerWidget {
             channel.streams.length == 1
                 ? 'Its stream did not respond.'
                 : 'None of its ${channel.streams.length} streams responded.',
-            style: typography.body?.copyWith(color: AppColors.accent),
+            style:
+                typography.body?.copyWith(color: AppPalette.of(context).muted),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 16),
@@ -151,7 +153,8 @@ class _Offline extends ConsumerWidget {
                 Text(
                   'Moving to ${next.name} in '
                   '${PlaybackController.autoNextDelay.inSeconds} seconds',
-                  style: typography.caption?.copyWith(color: AppColors.accent),
+                  style: typography.caption
+                      ?.copyWith(color: AppPalette.of(context).muted),
                 ),
                 HyperlinkButton(
                   onPressed: controller.stayOnChannel,
