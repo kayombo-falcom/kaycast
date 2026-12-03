@@ -1,0 +1,37 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../features/catalog/domain/entities.dart';
+import '../features/catalog/presentation/catalog_providers.dart';
+
+/// The screens of the app shell.
+enum AppView { home, search, favorites, recent, watching }
+
+/// Which screen the shell shows. Remembers the screen before Watching, so
+/// Back returns there.
+class CurrentView extends Notifier<AppView> {
+  AppView _beforeWatching = AppView.home;
+
+  @override
+  AppView build() => AppView.home;
+
+  void show(AppView view) {
+    if (view == AppView.watching && state != AppView.watching) {
+      _beforeWatching = state;
+    }
+    state = view;
+  }
+
+  /// Leaves Watching for the screen it was opened from.
+  void back() => state = _beforeWatching;
+}
+
+final currentViewProvider =
+    NotifierProvider<CurrentView, AppView>(CurrentView.new);
+
+/// Plays [channel] and opens Watching. Also switches to the channel's
+/// country, so the side list and Up/Down follow it.
+void watchChannel(WidgetRef ref, Channel channel) {
+  ref.read(selectedCountryProvider.notifier).select(channel.countryCode);
+  ref.read(selectedChannelProvider.notifier).select(channel);
+  ref.read(currentViewProvider.notifier).show(AppView.watching);
+}

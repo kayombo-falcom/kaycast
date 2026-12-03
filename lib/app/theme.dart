@@ -1,14 +1,40 @@
 import 'package:fluent_ui/fluent_ui.dart';
 
-/// The KayCast palette. Use these instead of new colours.
+/// The KayCast palette, taken from the logo. Use these instead of new
+/// colours.
 class AppColors {
   const AppColors._();
 
-  static const Color primary = Color(0xFF202B36);
-  static const Color surface = Color(0xFF303D49);
-  static const Color accent = Color(0xFFAAB4BD);
-  static const Color light = Color(0xFFE8ECEF);
+  /// Navy: the dark-mode background.
+  static const Color primary = Color(0xFF0B1426);
+
+  /// Raised navy: rows, inputs and buttons in dark mode.
+  static const Color surface = Color(0xFF16233F);
+
+  /// Secondary text and icons in dark mode (7:1 on [primary]).
+  static const Color accent = Color(0xFFA9B4C8);
+
+  /// Main text in dark mode.
+  static const Color light = Color(0xFFE8EDF6);
   static const Color white = Color(0xFFFFFFFF);
+
+  /// Secondary text in light mode, readable on white (6:1).
+  static const Color slate = Color(0xFF55617A);
+
+  /// Logo blue: selection, focus and the main button in light mode.
+  static const Color brand = Color(0xFF1463F3);
+
+  /// Logo cyan-blue: selection and focus in dark mode.
+  static const Color brandLight = Color(0xFF3DBBFF);
+
+  /// The LIVE badge.
+  static const Color live = Color(0xFFE5484D);
+
+  /// "Up to date" status dot.
+  static const Color online = Color(0xFF34D399);
+
+  /// Warnings such as a slow or unstable stream.
+  static const Color warning = Color(0xFFF5A524);
 }
 
 /// The colours a screen uses, for the current light or dark mode.
@@ -20,12 +46,13 @@ class AppPalette {
     required this.text,
     required this.muted,
     required this.border,
+    required this.highlight,
   });
 
   /// App background.
   final Color background;
 
-  /// Panels and bars.
+  /// Selected rows, hover, inputs and buttons.
   final Color surface;
 
   /// Main text.
@@ -37,6 +64,12 @@ class AppPalette {
   /// Subtle 1px borders.
   final Color border;
 
+  /// Brand blue for selected items and links.
+  final Color highlight;
+
+  /// Faint tint for hovered controls.
+  Color get hover => Color.alphaBlend(text.withValues(alpha: 0.06), surface);
+
   static AppPalette of(BuildContext context) =>
       FluentTheme.of(context).brightness == Brightness.dark ? dark : light;
 
@@ -45,17 +78,38 @@ class AppPalette {
     surface: AppColors.surface,
     text: AppColors.light,
     muted: AppColors.accent,
-    border: Color(0x1AE8ECEF),
+    border: Color(0x1AE8EDF6),
+    highlight: AppColors.brandLight,
   );
 
   static const AppPalette light = AppPalette(
-    background: AppColors.light,
-    surface: AppColors.white,
+    background: AppColors.white,
+    surface: Color(0xFFEEF2F8),
     text: AppColors.primary,
-    muted: AppColors.surface,
-    border: Color(0x1F202B36),
+    muted: AppColors.slate,
+    border: Color(0x1A0B1426),
+    highlight: AppColors.brand,
   );
 }
+
+/// Corner radii: small for badges, control for buttons and inputs, panel
+/// for cards and the player, large for the Home hero, pill for chips.
+class AppRadius {
+  const AppRadius._();
+
+  static const double small = 6;
+
+  static const double control = 8;
+
+  static const double panel = 12;
+
+  static const double large = 16;
+
+  static const double pill = 999;
+}
+
+/// Duration for small UI transitions.
+const Duration kAppTransition = Duration(milliseconds: 200);
 
 /// App-wide look, in dark and light.
 class AppTheme {
@@ -64,37 +118,34 @@ class AppTheme {
   static final FluentThemeData dark = _build(
     Brightness.dark,
     AppPalette.dark,
-    highlight: AppColors.accent,
     resources: const ResourceDictionary.dark(
       textFillColorPrimary: AppColors.light,
       textFillColorSecondary: AppColors.accent,
       solidBackgroundFillColorBase: AppColors.primary,
       cardBackgroundFillColorDefault: AppColors.surface,
-      cardStrokeColorDefault: Color(0x1AE8ECEF),
-      dividerStrokeColorDefault: Color(0x1AE8ECEF),
-      controlStrokeColorDefault: Color(0x1AE8ECEF),
+      cardStrokeColorDefault: Color(0x1AE8EDF6),
+      dividerStrokeColorDefault: Color(0x1AE8EDF6),
+      controlStrokeColorDefault: Color(0x1AE8EDF6),
     ),
   );
 
   static final FluentThemeData light = _build(
     Brightness.light,
     AppPalette.light,
-    highlight: AppColors.primary,
     resources: const ResourceDictionary.light(
       textFillColorPrimary: AppColors.primary,
-      textFillColorSecondary: AppColors.surface,
-      solidBackgroundFillColorBase: AppColors.light,
+      textFillColorSecondary: AppColors.slate,
+      solidBackgroundFillColorBase: AppColors.white,
       cardBackgroundFillColorDefault: AppColors.white,
-      cardStrokeColorDefault: Color(0x1F202B36),
-      dividerStrokeColorDefault: Color(0x1F202B36),
-      controlStrokeColorDefault: Color(0x1F202B36),
+      cardStrokeColorDefault: Color(0x1A0B1426),
+      dividerStrokeColorDefault: Color(0x1A0B1426),
+      controlStrokeColorDefault: Color(0x1A0B1426),
     ),
   );
 
   static FluentThemeData _build(
     Brightness brightness,
     AppPalette palette, {
-    required Color highlight,
     required ResourceDictionary resources,
   }) {
     return FluentThemeData(
@@ -109,7 +160,7 @@ class AppTheme {
           'lighter',
           'lightest',
         ])
-          shade: highlight,
+          shade: AppColors.brand,
       }),
       scaffoldBackgroundColor: palette.background,
       micaBackgroundColor: palette.background,
@@ -118,6 +169,30 @@ class AppTheme {
       typography: Typography.fromBrightness(
           brightness: brightness, color: palette.text),
       resources: resources,
+      buttonTheme: ButtonThemeData(
+        defaultButtonStyle: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.hovered) ||
+                    states.contains(WidgetState.pressed)
+                ? palette.hover
+                : palette.surface,
+          ),
+          shape: WidgetStatePropertyAll(RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.control),
+            side: BorderSide(color: palette.border),
+          )),
+        ),
+        filledButtonStyle: ButtonStyle(
+          shape: WidgetStatePropertyAll(RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.control),
+          )),
+        ),
+        iconButtonStyle: ButtonStyle(
+          shape: WidgetStatePropertyAll(RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.control),
+          )),
+        ),
+      ),
     );
   }
 }

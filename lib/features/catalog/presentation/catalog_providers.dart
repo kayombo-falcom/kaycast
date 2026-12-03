@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/database_provider.dart';
 import '../../../core/network/dio_client.dart';
+import '../../library/presentation/library_providers.dart';
 import '../data/catalog_local_source.dart';
 import '../data/catalog_repository_impl.dart';
 import '../data/iptv_org_api.dart';
@@ -22,11 +23,56 @@ final countriesProvider = FutureProvider<List<Country>>(
   (ref) => ref.watch(catalogRepositoryProvider).getCountries(),
 );
 
+/// Every playable channel, for search and for finding favorites and history
+/// by id.
+final allChannelsProvider = FutureProvider<Map<String, Channel>>((ref) async {
+  final channels = await ref.watch(catalogRepositoryProvider).allChannels();
+  return {for (final c in channels) c.id: c};
+});
+
+/// Downloads the latest channel data on request. The state is true while
+/// a refresh is running.
+class CatalogRefresh extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  /// Throws if the download fails; the saved data stays in use.
+  Future<void> run() async {
+    if (state) return;
+    state = true;
+    try {
+      await ref.read(catalogRepositoryProvider).refresh();
+      ref.invalidate(countriesProvider);
+      ref.invalidate(channelsProvider);
+      ref.invalidate(allChannelsProvider);
+      ref.invalidate(lastUpdatedProvider);
+    } finally {
+      state = false;
+    }
+  }
+}
+
+final catalogRefreshProvider =
+    NotifierProvider<CatalogRefresh, bool>(CatalogRefresh.new);
+
+/// When the channel list was last downloaded.
+final lastUpdatedProvider = FutureProvider<DateTime?>(
+  (ref) => ref.watch(catalogRepositoryProvider).lastUpdated(),
+);
+
+/// The country being browsed. Remembered for the next launch.
 class SelectedCountry extends Notifier<String?> {
+  static const String settingKey = 'country';
+
   @override
   String? build() => null;
 
-  void select(String code) => state = code;
+  void select(String code) {
+    if (code == state) return;
+    state = code;
+    ref.read(searchQueryProvider.notifier).set('');
+    ref.read(libraryStoreProvider).setSetting(settingKey, code);
+  }
 }
 
 final selectedCountryProvider =
@@ -42,14 +88,21 @@ class SearchQuery extends Notifier<String> {
 final searchQueryProvider =
     NotifierProvider<SearchQuery, String>(SearchQuery.new);
 
-/// Channels of the selected country, filtered by the search box.
+/// Channels of the selected country, filtered by the search box. Channels
+/// found offline go to the end.
 final channelsProvider = FutureProvider<List<Channel>>((ref) async {
   final code = ref.watch(selectedCountryProvider);
   if (code == null) return const [];
   final all = await ref.watch(catalogRepositoryProvider).getChannels(code);
+  final offline = ref.watch(offlineChannelsProvider).value ?? const {};
   final query = ref.watch(searchQueryProvider).trim().toLowerCase();
-  if (query.isEmpty) return all;
-  return all.where((c) => c.name.toLowerCase().contains(query)).toList();
+  final shown = query.isEmpty
+      ? all
+      : all.where((c) => c.name.toLowerCase().contains(query)).toList();
+  return [
+    ...shown.where((c) => !offline.containsKey(c.id)),
+    ...shown.where((c) => offline.containsKey(c.id)),
+  ];
 });
 
 class SelectedChannel extends Notifier<Channel?> {
@@ -57,6 +110,9 @@ class SelectedChannel extends Notifier<Channel?> {
   Channel? build() => null;
 
   void select(Channel channel) => state = channel;
+
+  /// Stops playback.
+  void clear() => state = null;
 }
 
 final selectedChannelProvider =

@@ -79,5 +79,13 @@ class CatalogRepositoryImpl implements CatalogRepository {
       (await _load()).channelsByCountry[countryCode] ?? const [];
 
   @override
+  Future<List<Channel>> allChannels() async => [
+        for (final list in (await _load()).channelsByCountry.values) ...list,
+      ];
+
+  @override
   Future<void> refresh() => refreshNow();
+
+  @override
+  Future<DateTime?> lastUpdated() => _local.lastSyncedAt();
 }

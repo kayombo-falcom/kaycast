@@ -1,0 +1,81 @@
+import 'package:fluent_ui/fluent_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../app/theme.dart';
+import '../../../../shared/widgets/channel_logo.dart';
+import '../../../catalog/presentation/catalog_providers.dart';
+import '../player_providers.dart';
+
+/// The channels around the one playing, shown for a moment after Up or
+/// Down so the user sees where they are in the list.
+class ChannelSwitcher extends ConsumerWidget {
+  const ChannelSwitcher({super.key});
+
+  static const int _around = 2;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final current = ref.watch(playbackProvider).channel;
+    final list = ref.watch(channelsProvider).value ?? const [];
+    final index = list.indexWhere((c) => c.id == current?.id);
+    if (current == null || index < 0 || list.length < 2) {
+      return const SizedBox.shrink();
+    }
+
+    final count = list.length < 2 * _around + 1 ? list.length : 2 * _around + 1;
+    final first = index - count ~/ 2;
+    final shown = [
+      for (var i = 0; i < count; i++) list[(first + i) % list.length],
+    ];
+
+    final typography = FluentTheme.of(context).typography;
+    final palette = AppPalette.of(context);
+    return Container(
+      width: 320,
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: palette.background.withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(AppRadius.panel),
+        border: Border.all(color: palette.border),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+            child: Text('Up and Down to switch channel',
+                style: typography.caption?.copyWith(color: palette.muted)),
+          ),
+          for (final c in shown)
+            Container(
+              height: 52,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              decoration: BoxDecoration(
+                color: c.id == current.id
+                    ? palette.highlight.withValues(alpha: 0.16)
+                    : null,
+                borderRadius: BorderRadius.circular(AppRadius.control),
+              ),
+              child: Row(
+                children: [
+                  ChannelLogo(name: c.name, url: c.logoUrl),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      c.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: c.id == current.id
+                          ? typography.bodyStrong
+                          : typography.body,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

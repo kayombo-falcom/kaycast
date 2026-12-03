@@ -4,7 +4,7 @@
 
 #define AppName "KayCast"
 #define AppVersion "0.1.0"
-#define AppPublisher "kayombo-falcom"
+#define AppPublisher "Hirorims Kayombo"
 #define AppExe "kaycast.exe"
 #define BuildDir "..\build\windows\x64\runner\Release"
 

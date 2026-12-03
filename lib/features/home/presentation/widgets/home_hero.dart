@@ -1,0 +1,258 @@
+import 'package:fluent_ui/fluent_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../app/navigation.dart';
+import '../../../../app/theme.dart';
+import '../../../catalog/domain/entities.dart';
+import '../../../library/presentation/library_providers.dart';
+import '../../../search/presentation/search_providers.dart';
+import 'live_badge.dart';
+
+/// The big panel at the top of Home: the last channel watched, or a
+/// featured one, with Watch live and Favorite.
+class HomeHero extends ConsumerWidget {
+  const HomeHero({
+    super.key,
+    required this.channel,
+    required this.label,
+    required this.countryName,
+  });
+
+  final Channel channel;
+
+  /// For example "Continue watching".
+  final String label;
+  final String countryName;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final palette = AppPalette.of(context);
+    final typography = FluentTheme.of(context).typography;
+    final favorite =
+        (ref.watch(favoritesProvider).value ?? const []).contains(channel.id);
+    final quality = channel.streams.firstOrNull?.quality;
+    final meta = [
+      countryName,
+      ...channel.categories.take(2).map(categoryLabel),
+    ].join(' · ');
+    void watch() => watchChannel(ref, channel);
+
+    final thumbnail = HoverButton(
+      onPressed: watch,
+      builder: (context, states) => FocusBorder(
+        focused: states.contains(WidgetState.focused),
+        child: AspectRatio(
+          aspectRatio: 16 / 9,
+          child: AnimatedContainer(
+            duration: kAppTransition,
+            decoration: BoxDecoration(
+              color: palette.surface,
+              borderRadius: BorderRadius.circular(AppRadius.panel),
+              border: Border.all(
+                width: 2,
+                color: states.contains(WidgetState.hovered)
+                    ? palette.highlight
+                    : palette.surface,
+              ),
+            ),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Center(
+                  child: FractionallySizedBox(
+                    widthFactor: 0.4,
+                    heightFactor: 0.4,
+                    child: _Logo(channel: channel, fallbackSize: 48),
+                  ),
+                ),
+                const Positioned(top: 14, left: 14, child: LiveBadge()),
+                if (quality != null)
+                  Positioned(
+                    top: 14,
+                    right: 14,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: const Color(0x80000000),
+                        borderRadius: BorderRadius.circular(AppRadius.small),
+                      ),
+                      child: Text(quality,
+                          style: const TextStyle(
+                              color: AppColors.white,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600)),
+                    ),
+                  ),
+                Center(
+                  child: AnimatedScale(
+                    duration: kAppTransition,
+                    scale: states.contains(WidgetState.hovered) ? 1.08 : 1,
+                    child: Container(
+                      width: 68,
+                      height: 68,
+                      decoration: BoxDecoration(
+                        color: palette.highlight.withValues(alpha: 0.9),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(FluentIcons.play_solid,
+                          size: 24, color: AppColors.white),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final info = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label.toUpperCase(),
+          style: typography.caption?.copyWith(
+            color: palette.highlight,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1.2,
+          ),
+        ),
+        const SizedBox(height: 14),
+        Row(
+          children: [
+            Container(
+              width: 56,
+              height: 56,
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: AppColors.white,
+                borderRadius: BorderRadius.circular(AppRadius.panel),
+                border: Border.all(color: palette.border),
+              ),
+              child: _Logo(channel: channel, fallbackSize: 22),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    channel.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style:
+                        typography.title?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(meta,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: typography.body?.copyWith(color: palette.muted)),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 20),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            FilledButton(
+              onPressed: watch,
+              child: const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(FluentIcons.play_solid, size: 14),
+                    SizedBox(width: 10),
+                    Text('Watch live'),
+                  ],
+                ),
+              ),
+            ),
+            Button(
+              onPressed: () =>
+                  ref.read(favoritesProvider.notifier).toggle(channel.id),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      favorite
+                          ? FluentIcons.favorite_star_fill
+                          : FluentIcons.favorite_star,
+                      size: 14,
+                      color: favorite ? palette.highlight : null,
+                    ),
+                    const SizedBox(width: 10),
+                    Text(favorite ? 'In favorites' : 'Favorite'),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: palette.surface.withValues(alpha: 0.45),
+        borderRadius: BorderRadius.circular(AppRadius.large),
+        border: Border.all(color: palette.border),
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) => constraints.maxWidth >= 720
+            ? Row(
+                children: [
+                  Expanded(flex: 5, child: thumbnail),
+                  const SizedBox(width: 28),
+                  Expanded(flex: 4, child: info),
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [thumbnail, const SizedBox(height: 20), info],
+              ),
+      ),
+    );
+  }
+}
+
+/// The channel's logo, or its first letter.
+class _Logo extends StatelessWidget {
+  const _Logo({required this.channel, required this.fallbackSize});
+
+  final Channel channel;
+  final double fallbackSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final letter = Center(
+      child: Text(
+        channel.name.isEmpty
+            ? '?'
+            : channel.name.characters.first.toUpperCase(),
+        style: TextStyle(
+          fontSize: fallbackSize,
+          fontWeight: FontWeight.w800,
+          color: AppColors.slate,
+        ),
+      ),
+    );
+    final url = channel.logoUrl;
+    if (url == null) return letter;
+    return Image.network(
+      url,
+      fit: BoxFit.contain,
+      cacheWidth: (240 * MediaQuery.devicePixelRatioOf(context)).round(),
+      errorBuilder: (_, __, ___) => letter,
+    );
+  }
+}

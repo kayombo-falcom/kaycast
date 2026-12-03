@@ -70,17 +70,22 @@ After the first setup, commit `pubspec.yaml`, `pubspec.lock` and the `windows/` 
 
 ```
 lib/
-├─ main.dart              entry point
-├─ app/                   app widget, theme
-├─ core/                  constants, network, database, errors, utils
-├─ shared/widgets/        reusable widgets
+├─ main.dart              entry point, window setup
+├─ app/                   app widget, theme, home screen layout, top bar
+├─ core/                  constants, network, database, errors
+├─ shared/widgets/        reusable widgets (search box, list row, logo, messages)
 └─ features/
-   ├─ catalog/            countries and channels (data / domain / presentation)
+   ├─ catalog/            countries and channels
+   │  └─ presentation/    sidebar/ (country list), channels/ (channel list)
    ├─ player/             live video player
+   │  └─ presentation/    playback and full-screen controllers,
+   │                      widgets/ (video, controls, play, volume, full screen)
+   ├─ settings/           light/dark mode
    ├─ favorites/          planned
-   ├─ history/            planned
-   └─ settings/           planned
+   └─ history/            planned
 ```
+
+Player keys: **Space** play/pause, **M** mute, **↑/↓** volume, **F** full screen, **Esc** exit full screen. Click the video to play/pause, double-click for full screen.
 
 Each feature keeps its own `data`, `domain` and `presentation` folders. Screens talk to providers, providers talk to repositories, and only repositories touch the network or database. See [docs/architecture.md](docs/architecture.md) and the full [project plan](docs/PROJECT_PLAN.md) (tools, frameworks, libraries, API plan, database, roadmap).
 
@@ -113,4 +118,8 @@ KayCast does not host or provide any video content. Channel information and stre
 
 ## License
 
-[MIT](LICENSE) © 2026 kayombo-falcom
+[MIT](LICENSE) © 2026 Hirorims Kayombo
+
+---
+
+<p align="center">Made by <a href="https://github.com/kayombo-falcom">Hirorims Kayombo</a> · <a href="https://hirorims.netlify.app">Portfolio</a></p>
