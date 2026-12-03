@@ -9,8 +9,10 @@ import '../../../../shared/widgets/smooth_scroll_controller.dart';
 import '../../../settings/presentation/theme_toggle.dart';
 import '../catalog_providers.dart';
 import 'country_code_badge.dart';
+import 'refresh_button.dart';
 
-/// Sidebar: searchable country list, with the theme switch at the bottom.
+/// Sidebar: searchable country list, with refresh and theme switch at the
+/// bottom.
 class CountryPanel extends ConsumerStatefulWidget {
   const CountryPanel({super.key});
 
@@ -87,7 +89,9 @@ class _CountryPanelState extends ConsumerState<CountryPanel> {
               top: BorderSide(color: AppPalette.of(context).border),
             ),
           ),
-          child: const ThemeToggle(),
+          child: const Row(
+            children: [RefreshButton(), SizedBox(width: 4), ThemeToggle()],
+          ),
         ),
       ],
     );

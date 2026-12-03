@@ -22,6 +22,29 @@ final countriesProvider = FutureProvider<List<Country>>(
   (ref) => ref.watch(catalogRepositoryProvider).getCountries(),
 );
 
+/// Downloads the latest channel data on request. The state is true while
+/// a refresh is running.
+class CatalogRefresh extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  /// Throws if the download fails; the saved data stays in use.
+  Future<void> run() async {
+    if (state) return;
+    state = true;
+    try {
+      await ref.read(catalogRepositoryProvider).refresh();
+      ref.invalidate(countriesProvider);
+      ref.invalidate(channelsProvider);
+    } finally {
+      state = false;
+    }
+  }
+}
+
+final catalogRefreshProvider =
+    NotifierProvider<CatalogRefresh, bool>(CatalogRefresh.new);
+
 class SelectedCountry extends Notifier<String?> {
   @override
   String? build() => null;
