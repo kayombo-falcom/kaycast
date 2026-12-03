@@ -47,7 +47,9 @@ class CatalogMapper {
     for (final l in logos) {
       final id = l['channel'];
       final url = l['url'];
-      if (id is String && url is String) logoByChannel.putIfAbsent(id, () => url);
+      if (id is String && url is String) {
+        logoByChannel.putIfAbsent(id, () => url);
+      }
     }
 
     final byCountry = <String, List<Channel>>{};
@@ -65,8 +67,9 @@ class CatalogMapper {
             id: id,
             name: (c['name'] as String?) ?? id,
             countryCode: country,
-            categories:
-                ((c['categories'] as List?) ?? const []).whereType<String>().toList(),
+            categories: ((c['categories'] as List?) ?? const [])
+                .whereType<String>()
+                .toList(),
             streams: channelStreams,
             logoUrl: logoByChannel[id],
           ));

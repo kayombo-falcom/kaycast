@@ -1,7 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/database/database_provider.dart';
 import '../../../core/network/dio_client.dart';
+import '../data/catalog_local_source.dart';
 import '../data/catalog_repository_impl.dart';
 import '../data/iptv_org_api.dart';
 import '../domain/catalog_repository.dart';
@@ -10,7 +12,10 @@ import '../domain/entities.dart';
 final dioProvider = Provider<Dio>((ref) => createDio());
 
 final catalogRepositoryProvider = Provider<CatalogRepository>(
-  (ref) => CatalogRepositoryImpl(IptvOrgApi(ref.watch(dioProvider))),
+  (ref) => CatalogRepositoryImpl(
+    IptvOrgApi(ref.watch(dioProvider)),
+    CatalogLocalSource(ref.watch(appDatabaseProvider)),
+  ),
 );
 
 final countriesProvider = FutureProvider<List<Country>>(

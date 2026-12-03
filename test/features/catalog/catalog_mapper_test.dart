@@ -10,15 +10,29 @@ void main() {
         {'code': 'KE', 'name': 'Kenya', 'flag': '🇰🇪'},
       ],
       channels: [
-        {'id': 'Good.tz', 'name': 'Good TV', 'country': 'TZ', 'categories': ['news']},
+        {
+          'id': 'Good.tz',
+          'name': 'Good TV',
+          'country': 'TZ',
+          'categories': ['news']
+        },
         {'id': 'Adult.tz', 'name': 'Adult', 'country': 'TZ', 'is_nsfw': true},
-        {'id': 'Closed.tz', 'name': 'Closed', 'country': 'TZ', 'closed': '2020-01-01'},
+        {
+          'id': 'Closed.tz',
+          'name': 'Closed',
+          'country': 'TZ',
+          'closed': '2020-01-01'
+        },
         {'id': 'Blocked.tz', 'name': 'Blocked', 'country': 'TZ'},
         {'id': 'NoStream.tz', 'name': 'No Stream', 'country': 'TZ'},
       ],
       streams: [
         {'channel': 'Good.tz', 'url': 'https://a/low.m3u8', 'quality': '480p'},
-        {'channel': 'Good.tz', 'url': 'https://a/high.m3u8', 'quality': '1080p'},
+        {
+          'channel': 'Good.tz',
+          'url': 'https://a/high.m3u8',
+          'quality': '1080p'
+        },
         {'channel': 'Adult.tz', 'url': 'https://a/x.m3u8'},
         {'channel': 'Closed.tz', 'url': 'https://a/y.m3u8'},
         {'channel': 'Blocked.tz', 'url': 'https://a/z.m3u8'},

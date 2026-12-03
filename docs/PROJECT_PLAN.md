@@ -19,6 +19,27 @@ See also: [architecture.md](architecture.md) for layers and data flow, and [CONT
 
 Check the setup with `flutter doctor`: every Windows item should show a green tick.
 
+## 1b. Versions and updates
+
+KayCast always uses the **latest stable** versions of its tools and packages, never beta or preview builds, and never old versions kept out of habit.
+
+| Choice | Use it? | Why |
+| --- | --- | --- |
+| Latest stable | Yes | Security fixes, best performance, current Windows support, docs match |
+| Beta or preview | No | Can contain bugs and break the app without warning |
+| Old versions | No | Missing fixes; packages drop support; Windows updates can break them |
+
+**Rules**
+
+1. Install Flutter from the `stable` channel only (`flutter channel stable`).
+2. Add packages with `flutter pub add <name>` so you get the latest compatible version.
+3. Commit `pubspec.lock` so everyone on the team builds with the exact same versions.
+4. Update on purpose, not randomly:
+    - Flutter: `flutter upgrade` about every 1 to 2 months.
+    - Packages: review the weekly Dependabot pull requests; merge only when the CI build is green.
+    - Major package versions (`flutter pub outdated` shows them): update one at a time, on a `chore/upgrade-<package>` branch, and test the app before merging.
+5. Record each upgrade in `CHANGELOG.md`.
+
 ## 2. Languages and frameworks
 
 | Layer | Choice | Why |
