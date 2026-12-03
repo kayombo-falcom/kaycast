@@ -9,6 +9,10 @@ class AppColors {
   static const Color accent = Color(0xFFAAB4BD);
   static const Color light = Color(0xFFE8ECEF);
   static const Color white = Color(0xFFFFFFFF);
+
+  /// Between [primary] and [accent]: secondary text in light mode, readable
+  /// on white (6:1) and on [light] (5:1).
+  static const Color slate = Color(0xFF5A6570);
 }
 
 /// The colours a screen uses, for the current light or dark mode.
@@ -25,7 +29,7 @@ class AppPalette {
   /// App background.
   final Color background;
 
-  /// Panels and bars.
+  /// Selected rows, hover, inputs and buttons.
   final Color surface;
 
   /// Main text.
@@ -52,11 +56,11 @@ class AppPalette {
   );
 
   static const AppPalette light = AppPalette(
-    background: AppColors.light,
-    surface: AppColors.white,
+    background: AppColors.white,
+    surface: AppColors.light,
     text: AppColors.primary,
-    muted: AppColors.surface,
-    border: Color(0x1F202B36),
+    muted: AppColors.slate,
+    border: Color(0x1A202B36),
   );
 }
 
@@ -96,12 +100,12 @@ class AppTheme {
     highlight: AppColors.primary,
     resources: const ResourceDictionary.light(
       textFillColorPrimary: AppColors.primary,
-      textFillColorSecondary: AppColors.surface,
-      solidBackgroundFillColorBase: AppColors.light,
+      textFillColorSecondary: AppColors.slate,
+      solidBackgroundFillColorBase: AppColors.white,
       cardBackgroundFillColorDefault: AppColors.white,
-      cardStrokeColorDefault: Color(0x1F202B36),
-      dividerStrokeColorDefault: Color(0x1F202B36),
-      controlStrokeColorDefault: Color(0x1F202B36),
+      cardStrokeColorDefault: Color(0x1A202B36),
+      dividerStrokeColorDefault: Color(0x1A202B36),
+      controlStrokeColorDefault: Color(0x1A202B36),
     ),
   );
 
