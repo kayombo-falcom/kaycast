@@ -4,9 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/navigation.dart';
 import '../../../app/theme.dart';
 import '../../../shared/widgets/channel_logo.dart';
+import '../../../shared/widgets/empty_state.dart';
+import '../../../shared/widgets/filter_chip.dart';
 import '../../../shared/widgets/message_view.dart';
 import '../../../shared/widgets/search_box.dart';
 import '../../../shared/widgets/selectable_row.dart';
+import '../../../shared/widgets/skeleton_list.dart';
 import '../../../shared/widgets/smooth_scroll_controller.dart';
 import '../../catalog/presentation/catalog_providers.dart';
 import '../../catalog/presentation/sidebar/country_code_badge.dart';
@@ -101,12 +104,11 @@ class _SearchViewState extends ConsumerState<SearchView> {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               for (final category in [null, ...categories])
-                ToggleButton(
-                  checked: options.category == category,
-                  onChanged: (_) =>
+                FilterChip(
+                  label: category == null ? 'All' : categoryLabel(category),
+                  selected: options.category == category,
+                  onPressed: () =>
                       _update(options.copyWith(category: () => category)),
-                  child: Text(
-                      category == null ? 'All' : categoryLabel(category)),
                 ),
               const SizedBox(width: 12),
               Checkbox(
@@ -120,21 +122,47 @@ class _SearchViewState extends ConsumerState<SearchView> {
           const SizedBox(height: 16),
           Expanded(
             child: results.when(
-              loading: () => const MessageView.loading('Searching...'),
+              loading: () => const SkeletonList(),
               error: (e, _) => MessageView.error(e.toString(),
                   onRetry: () => ref.invalidate(searchResultsProvider)),
               data: (groups) {
                 if (options.query.trim().isEmpty && options.category == null) {
                   final total = allChannels?.length;
-                  return MessageView(total == null
-                      ? 'Type a channel, category or country.'
-                      : 'Type to search $total channels.');
+                  return EmptyState(
+                    icon: FluentIcons.search,
+                    title: 'Search every channel',
+                    message: total == null
+                        ? 'Type a channel name, category or country.'
+                        : 'Type a channel name, category or country to '
+                            'search $total channels.',
+                  );
                 }
+                final query = options.query.trim();
                 if (groups.isEmpty) {
-                  return MessageView(options.allCountries
-                      ? 'No channels match. Check the spelling or clear the '
-                          'filters.'
-                      : 'No channels match in $homeName. Try All countries.');
+                  final narrowed = !options.allCountries && homeName != null;
+                  final filtered =
+                      options.category != null || options.workingOnly;
+                  return EmptyState(
+                    icon: FluentIcons.search,
+                    title: query.isEmpty
+                        ? 'No channels match'
+                        : 'No channels match "$query"',
+                    message: narrowed
+                        ? 'Nothing in $homeName. The channel may be listed '
+                            'under another country.'
+                        : 'Check the spelling, or try a shorter name.',
+                    actionLabel: narrowed
+                        ? 'Search all countries'
+                        : filtered
+                            ? 'Clear filters'
+                            : null,
+                    onAction: narrowed
+                        ? () => _update(options.copyWith(allCountries: true))
+                        : filtered
+                            ? () => _update(options.copyWith(
+                                category: () => null, workingOnly: false))
+                            : null,
+                  );
                 }
                 final count =
                     groups.fold<int>(0, (n, g) => n + g.channels.length);
@@ -190,7 +218,8 @@ class _SearchViewState extends ConsumerState<SearchView> {
                           child: SelectableRow(
                             leading: ChannelLogo(name: c.name, url: c.logoUrl),
                             title: c.name,
-                            subtitle: c.categories.map(categoryLabel).join(', '),
+                            subtitle:
+                                c.categories.map(categoryLabel).join(', '),
                             selected: false,
                             onPressed: () => watchChannel(ref, c),
                           ),

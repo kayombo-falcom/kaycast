@@ -2,6 +2,7 @@ import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../app/widgets/top_bar.dart';
 import '../catalog_providers.dart';
 
 /// Downloads the latest channels now, then says whether it worked.
@@ -18,14 +19,22 @@ class RefreshButton extends ConsumerWidget {
     if (!context.mounted) return;
     await displayInfoBar(
       context,
-      builder: (context, close) => InfoBar(
-        title: Text(ok ? 'Channels updated' : 'Could not refresh'),
-        content: ok
-            ? null
-            : const Text('Check your internet connection. '
-                'Showing saved channels.'),
-        severity: ok ? InfoBarSeverity.info : InfoBarSeverity.warning,
-        onClose: close,
+      alignment: Alignment.topRight,
+      builder: (context, close) => Padding(
+        // Below the title bar, so it never covers the window buttons.
+        padding: const EdgeInsets.only(top: TopBar.height),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 360),
+          child: InfoBar(
+            title: Text(ok ? 'Channels updated' : 'Could not refresh'),
+            content: ok
+                ? null
+                : const Text('Check your internet connection. '
+                    'Showing saved channels.'),
+            severity: ok ? InfoBarSeverity.info : InfoBarSeverity.warning,
+            onClose: close,
+          ),
+        ),
       ),
     );
   }

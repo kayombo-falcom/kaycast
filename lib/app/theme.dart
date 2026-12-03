@@ -30,6 +30,9 @@ class AppColors {
   /// The LIVE badge.
   static const Color live = Color(0xFFE5484D);
 
+  /// "Up to date" status dot.
+  static const Color online = Color(0xFF34D399);
+
   /// Warnings such as a slow or unstable stream.
   static const Color warning = Color(0xFFF5A524);
 }

@@ -45,6 +45,7 @@ class CatalogRefresh extends Notifier<bool> {
       ref.invalidate(countriesProvider);
       ref.invalidate(channelsProvider);
       ref.invalidate(allChannelsProvider);
+      ref.invalidate(lastUpdatedProvider);
     } finally {
       state = false;
     }
@@ -53,6 +54,11 @@ class CatalogRefresh extends Notifier<bool> {
 
 final catalogRefreshProvider =
     NotifierProvider<CatalogRefresh, bool>(CatalogRefresh.new);
+
+/// When the channel list was last downloaded.
+final lastUpdatedProvider = FutureProvider<DateTime?>(
+  (ref) => ref.watch(catalogRepositoryProvider).lastUpdated(),
+);
 
 /// The country being browsed. Remembered for the next launch.
 class SelectedCountry extends Notifier<String?> {

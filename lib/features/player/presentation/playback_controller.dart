@@ -170,9 +170,8 @@ class PlaybackController extends Notifier<PlaybackState> {
   /// around. With [skipOffline], channels known to be offline are skipped.
   Future<Channel?> _neighbour(Channel from, int step,
       {bool skipOffline = false}) async {
-    final list = await ref
-        .read(catalogRepositoryProvider)
-        .getChannels(from.countryCode);
+    final list =
+        await ref.read(catalogRepositoryProvider).getChannels(from.countryCode);
     if (list.length < 2) return null;
     final offline = skipOffline
         ? (ref.read(offlineChannelsProvider).value ?? const {})

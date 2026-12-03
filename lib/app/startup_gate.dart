@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -17,7 +19,7 @@ class StartupGate extends ConsumerStatefulWidget {
 
 class _StartupGateState extends ConsumerState<StartupGate> {
   /// Long enough for the logo to finish building itself.
-  static const _minSplash = Duration(milliseconds: 1800);
+  static const _minSplash = Duration(milliseconds: 2100);
 
   bool _ready = false;
   Object? _error;
@@ -104,6 +106,14 @@ class _SplashState extends State<_Splash> with SingleTickerProviderStateMixin {
       CurvedAnimation(
           parent: _controller, curve: Interval(begin, end, curve: curve));
 
+  static TextStyle _wordStyle(Typography typography, double t) =>
+      (typography.display ?? const TextStyle()).copyWith(
+        fontSize: 56,
+        height: 1,
+        fontWeight: FontWeight.w800,
+        letterSpacing: 56 * (0.35 * (1 - t) - 0.01),
+      );
+
   Widget _layer(String part, Animation<double> t,
       {Offset from = Offset.zero, double scaleFrom = 1}) {
     return AnimatedBuilder(
@@ -125,12 +135,22 @@ class _SplashState extends State<_Splash> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final typography = FluentTheme.of(context).typography;
-    final name = _step(0.52, 0.8);
-    final status = _step(0.7, 0.85);
+    final play = _step(0.375, 0.58, Curves.easeOutBack);
+    final glow = _step(0.375, 0.875);
+    final ring = _step(0.44, 0.81, Curves.easeOut);
+    final name = _step(0.52, 0.81);
+    final status = _step(0.7, 0.875);
     final error = widget.error;
 
     return Container(
-      color: AppColors.primary,
+      decoration: const BoxDecoration(
+        gradient: RadialGradient(
+          center: Alignment(0, -0.16),
+          radius: 1.1,
+          colors: [Color(0xFF10224A), Color(0xFF070E1E), Color(0xFF050B18)],
+          stops: [0, 0.55, 1],
+        ),
+      ),
       alignment: Alignment.center,
       child: FluentTheme(
         data: AppTheme.dark,
@@ -141,28 +161,100 @@ class _SplashState extends State<_Splash> with SingleTickerProviderStateMixin {
               width: 220,
               height: 189,
               child: Stack(
+                clipBehavior: Clip.none,
                 children: [
-                  _layer('stem', _step(0.06, 0.29), from: const Offset(0, 30)),
-                  _layer('upper', _step(0.19, 0.42),
-                      from: const Offset(24, -24)),
-                  _layer('lower', _step(0.23, 0.46), from: const Offset(24, 24)),
-                  _layer('play', _step(0.38, 0.58, Curves.easeOutBack),
-                      scaleFrom: 0.3),
+                  // Soft blue glow behind the logo.
+                  Positioned(
+                    left: 30,
+                    top: 40,
+                    child: AnimatedBuilder(
+                      animation: glow,
+                      builder: (context, child) => Opacity(
+                        opacity: (glow.value < 0.6
+                                ? glow.value / 0.6 * 0.9
+                                : 0.9 - (glow.value - 0.6) / 0.4 * 0.35)
+                            .clamp(0.0, 1.0),
+                        child: Transform.scale(
+                            scale: 0.6 + 0.4 * glow.value, child: child),
+                      ),
+                      child: ImageFiltered(
+                        imageFilter: ImageFilter.blur(sigmaX: 40, sigmaY: 40),
+                        child: Container(
+                          width: 160,
+                          height: 120,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFF1F7DFF),
+                            borderRadius:
+                                BorderRadius.all(Radius.elliptical(80, 60)),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  _layer('stem', _step(0.06, 0.29), from: const Offset(0, 33)),
+                  _layer('upper', _step(0.19, 0.4),
+                      from: const Offset(50, -50)),
+                  _layer('lower', _step(0.23, 0.44),
+                      from: const Offset(50, 50)),
+                  _layer('play', play, scaleFrom: 0.3),
+                  // One ring pulse as the play button lands.
+                  Positioned(
+                    left: 62,
+                    top: 62,
+                    child: AnimatedBuilder(
+                      animation: ring,
+                      builder: (context, child) => Opacity(
+                        opacity: ring.value == 0 || ring.value == 1
+                            ? 0
+                            : 0.8 * (1 - ring.value),
+                        child: Transform.scale(
+                            scale: 0.6 + 1.3 * ring.value, child: child),
+                      ),
+                      child: Container(
+                        width: 64,
+                        height: 64,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                              color: const Color(0xFF4FD6FF), width: 2),
+                        ),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
             const SizedBox(height: 28),
-            FadeTransition(
-              opacity: name,
-              child: Text.rich(
-                const TextSpan(children: [
-                  TextSpan(
-                      text: 'Kay', style: TextStyle(color: AppColors.white)),
-                  TextSpan(
-                      text: 'Cast',
-                      style: TextStyle(color: AppColors.brandLight)),
-                ]),
-                style: typography.display?.copyWith(fontWeight: FontWeight.w800),
+            // Wide letter spacing tightens as the name settles.
+            AnimatedBuilder(
+              animation: name,
+              builder: (context, child) => Opacity(
+                opacity: name.value.clamp(0.0, 1.0),
+                child: Transform.translate(
+                  offset: Offset(0, 14 * (1 - name.value)),
+                  child: Text.rich(
+                    TextSpan(children: [
+                      const TextSpan(
+                          text: 'Kay',
+                          style: TextStyle(color: AppColors.white)),
+                      WidgetSpan(
+                        alignment: PlaceholderAlignment.baseline,
+                        baseline: TextBaseline.alphabetic,
+                        child: ShaderMask(
+                          shaderCallback: (bounds) => const LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [AppColors.brandLight, AppColors.brand],
+                          ).createShader(bounds),
+                          child: Text('Cast',
+                              style: _wordStyle(typography, name.value)
+                                  .copyWith(color: AppColors.white)),
+                        ),
+                      ),
+                    ]),
+                    style: _wordStyle(typography, name.value),
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 28),

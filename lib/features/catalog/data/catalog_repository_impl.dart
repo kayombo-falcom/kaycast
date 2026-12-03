@@ -85,4 +85,7 @@ class CatalogRepositoryImpl implements CatalogRepository {
 
   @override
   Future<void> refresh() => refreshNow();
+
+  @override
+  Future<DateTime?> lastUpdated() => _local.lastSyncedAt();
 }

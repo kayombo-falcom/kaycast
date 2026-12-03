@@ -51,8 +51,7 @@ class PinnedCountries extends AsyncNotifier<List<String>> {
   Future<void> toggle(String code) async {
     final current = state.value ?? const <String>[];
     final add = !current.contains(code);
-    state =
-        AsyncData(add ? [...current, code] : ([...current]..remove(code)));
+    state = AsyncData(add ? [...current, code] : ([...current]..remove(code)));
     await ref.read(libraryStoreProvider).setPinned(code, add);
   }
 }

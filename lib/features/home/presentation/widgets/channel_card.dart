@@ -2,6 +2,7 @@ import 'package:fluent_ui/fluent_ui.dart';
 
 import '../../../../app/theme.dart';
 import '../../../catalog/domain/entities.dart';
+import 'live_badge.dart';
 
 /// A channel in the Home grid: large logo tile with a LIVE or Offline
 /// badge, then the name and categories.
@@ -72,7 +73,7 @@ class ChannelCard extends StatelessWidget {
                       Positioned(
                         top: -12,
                         left: -12,
-                        child: _Badge(offline: offline),
+                        child: LiveBadge(offline: offline),
                       ),
                       if (favorite)
                         Positioned(
@@ -104,31 +105,6 @@ class ChannelCard extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Badge extends StatelessWidget {
-  const _Badge({required this.offline});
-
-  final bool offline;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: offline ? const Color(0xCC000000) : AppColors.live,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        offline ? 'OFFLINE' : 'LIVE',
-        style: const TextStyle(
-          color: AppColors.white,
-          fontSize: 10,
-          fontWeight: FontWeight.w700,
         ),
       ),
     );

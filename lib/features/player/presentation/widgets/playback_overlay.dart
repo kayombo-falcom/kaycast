@@ -139,7 +139,8 @@ class _Offline extends ConsumerWidget {
                       ref.read(selectedChannelProvider.notifier).select(next),
                   child: Text('Watch ${next.name}'),
                 ),
-              Button(onPressed: controller.retry, child: const Text('Try again')),
+              Button(
+                  onPressed: controller.retry, child: const Text('Try again')),
             ],
           ),
           if (next != null) ...[

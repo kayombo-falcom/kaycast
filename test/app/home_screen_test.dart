@@ -1,4 +1,4 @@
-import 'package:drift/native.dart';
+﻿import 'package:drift/native.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -39,6 +39,10 @@ class FakeRepository implements CatalogRepository {
 
   @override
   Future<void> refresh() async => refreshes++;
+
+  @override
+  Future<DateTime?> lastUpdated() async =>
+      DateTime.now().subtract(const Duration(hours: 2));
 }
 
 /// No real video player in tests.
@@ -82,7 +86,14 @@ void main() {
       expect(find.text('Welcome to KayCast'), findsOneWidget);
 
       await chooseTanzania(tester);
+      expect(find.text('FEATURED IN TANZANIA'), findsOneWidget);
 
+      await tester.scrollUntilVisible(find.text('30 channels'), 200,
+          scrollable: find
+              .descendant(
+                  of: find.byType(CustomScrollView),
+                  matching: find.byType(Scrollable))
+              .first);
       expect(find.text('30 channels'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

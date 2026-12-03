@@ -15,4 +15,7 @@ abstract interface class CatalogRepository {
   /// Downloads the latest catalog now, for example from Settings.
   /// Throws a `Failure` if there is no internet; the old data stays in use.
   Future<void> refresh();
+
+  /// When the channel list was last downloaded, or null if never.
+  Future<DateTime?> lastUpdated();
 }

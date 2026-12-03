@@ -48,8 +48,7 @@ class LibraryStore {
             'INSERT OR REPLACE INTO history (channel_id, watched_at) '
             'VALUES (?, ?)',
             [channelId, _stamp]);
-        await _db.customStatement(
-            'DELETE FROM history WHERE channel_id NOT IN '
+        await _db.customStatement('DELETE FROM history WHERE channel_id NOT IN '
             '(SELECT channel_id FROM history ORDER BY watched_at DESC '
             'LIMIT $historyLimit)');
       });
@@ -94,7 +93,8 @@ class LibraryStore {
   // Settings
 
   Future<String?> setting(String key) async {
-    final row = await _db.customSelect('SELECT value FROM settings WHERE key = ?',
+    final row = await _db.customSelect(
+        'SELECT value FROM settings WHERE key = ?',
         variables: [Variable.withString(key)]).getSingleOrNull();
     return row?.read<String>('value');
   }

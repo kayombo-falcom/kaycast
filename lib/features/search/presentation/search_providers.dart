@@ -110,8 +110,11 @@ final searchResultsProvider = FutureProvider<List<SearchGroup>>((ref) async {
   final groups = [
     for (final entry in byCountry.entries)
       if (countries[entry.key] != null)
-        SearchGroup(countries[entry.key]!, entry.value
-          ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()))),
+        SearchGroup(
+            countries[entry.key]!,
+            entry.value
+              ..sort((a, b) =>
+                  a.name.toLowerCase().compareTo(b.name.toLowerCase()))),
   ];
   groups.sort((a, b) {
     if (a.country.code == home) return -1;

@@ -47,8 +47,8 @@ class ChannelSwitcher extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
                 child: Text('Up and Down to switch channel',
-                    style: typography.caption
-                        ?.copyWith(color: AppColors.accent)),
+                    style:
+                        typography.caption?.copyWith(color: AppColors.accent)),
               ),
               for (final c in shown)
                 Container(

@@ -3,8 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/navigation.dart';
 import '../../../shared/widgets/channel_logo.dart';
-import '../../../shared/widgets/message_view.dart';
+import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/selectable_row.dart';
+import '../../../shared/widgets/skeleton_list.dart';
 import '../../../shared/widgets/smooth_scroll_controller.dart';
 import '../../catalog/presentation/catalog_providers.dart';
 import 'library_providers.dart';
@@ -40,6 +41,7 @@ class _ChannelCollectionViewState extends ConsumerState<ChannelCollectionView> {
       for (final c in ref.watch(countriesProvider).value ?? const []) c.code: c,
     };
     final typography = FluentTheme.of(context).typography;
+    void browse() => ref.read(currentViewProvider.notifier).show(AppView.home);
 
     // Channels that left the catalog stay saved and come back if they return.
     final shown = [
@@ -57,12 +59,26 @@ class _ChannelCollectionViewState extends ConsumerState<ChannelCollectionView> {
           const SizedBox(height: 16),
           Expanded(
             child: ids.isLoading || channels.isLoading
-                ? const MessageView.loading('Loading...')
+                ? const SkeletonList()
                 : shown.isEmpty
-                    ? MessageView(widget.favorites
-                        ? 'No favorites yet. Use the star while watching a '
-                            'channel to add it here.'
-                        : 'Channels you watch will appear here.')
+                    ? widget.favorites
+                        ? EmptyState(
+                            icon: FluentIcons.favorite_star,
+                            title: 'No favorites yet',
+                            message: 'Press the star while watching a '
+                                'channel. Your favorites stay here, one '
+                                'click away.',
+                            actionLabel: 'Browse channels',
+                            onAction: browse,
+                          )
+                        : EmptyState(
+                            icon: FluentIcons.history,
+                            title: 'Nothing watched yet',
+                            message: 'The channels you watch show up here, '
+                                'newest first, so you can jump back in.',
+                            actionLabel: 'Browse channels',
+                            onAction: browse,
+                          )
                     : ListView.builder(
                         controller: _scroll,
                         itemExtent: 56,
