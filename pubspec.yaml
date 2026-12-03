@@ -1,0 +1,22 @@
+name: kaycast
+description: "KayCast - live TV from around the world, for Windows."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.5.0
+
+# Packages are added by tool/setup.ps1 with `flutter pub add`,
+# so every developer gets the latest compatible versions.
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/icons/
