@@ -35,7 +35,8 @@ class ChannelList extends ConsumerWidget {
                           itemBuilder: (context, i) {
                             final c = list[i];
                             return ListTile.selectable(
-                              leading: ChannelLogo(url: c.logoUrl, name: c.name),
+                              leading:
+                                  ChannelLogo(url: c.logoUrl, name: c.name),
                               title: Text(c.name),
                               subtitle: c.categories.isEmpty
                                   ? null

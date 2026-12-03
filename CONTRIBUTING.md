@@ -16,11 +16,11 @@ flutter test
 | Branch | Purpose |
 | --- | --- |
 | `main` | Always builds and runs. Releases are tagged here. |
-| `develop` | Finished features waiting for the next release. |
+| `development` | Finished features waiting for the next release. |
 | `feature/<name>` | One task, for example `feature/favorites`. |
 | `fix/<name>` | One bug fix. |
 
-Open pull requests into `develop`.
+Open pull requests into `development`.
 
 ## Commit messages
 
@@ -40,6 +40,19 @@ docs: update setup steps
 - Shared code goes in `core/` or `shared/`.
 - Run `dart format .` before committing.
 - Add or update tests in `test/`, using the same folder path as the code.
+
+## Updating tools and packages
+
+Use the latest **stable** versions only. Full policy: [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md#1b-versions-and-updates).
+
+```powershell
+flutter channel stable
+flutter upgrade          # every 1 to 2 months
+flutter pub outdated     # see which packages have new versions
+flutter pub upgrade      # minor updates
+```
+
+Always commit `pubspec.lock`. Merge Dependabot pull requests only when the build is green.
 
 ## Pull requests
 
