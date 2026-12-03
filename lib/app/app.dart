@@ -1,9 +1,9 @@
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../features/catalog/presentation/home_screen.dart';
+import '../features/settings/presentation/theme_mode_provider.dart';
+import 'home_screen.dart';
 import 'theme.dart';
-import 'theme_mode.dart';
 
 class KayCastApp extends ConsumerWidget {
   const KayCastApp({super.key});

@@ -28,8 +28,8 @@ iptv-org API
 
 1. The user picks a country; `selectedCountryProvider` changes.
 2. `channelsProvider` asks `CatalogRepository` for that country's channels.
-3. The repository loads the iptv-org lists once, joins them with `CatalogMapper`, and keeps the result.
-4. The user picks a channel; `PlayerView` opens its best stream with the needed HTTP headers.
+3. The repository serves the joined catalog from the SQLite cache, downloading it from iptv-org when the cache is missing or older than 24 hours.
+4. The user picks a channel; `PlaybackController` opens its best stream with the needed HTTP headers.
 5. If the stream errors or does not start within 10 seconds, the next stream is tried.
 
 ## iptv-org endpoints
@@ -47,5 +47,8 @@ Base URL: `https://iptv-org.github.io/api/`
 ## Folder rules
 
 - One public widget or class per file, `snake_case` names.
+- Split a screen into components: each pane or bar gets its own subfolder under `presentation/` (for example `sidebar/`, `channels/`, `widgets/`).
+- Logic shared by several widgets lives in a controller (Riverpod `Notifier`), not in a widget. Example: `PlaybackController` owns stream fallback and volume; the play, volume and full-screen buttons only call it.
+- `app/` holds what joins features together: the app widget, theme, home screen layout and the window's top bar.
 - `presentation` may import `domain`; never another feature's `data`.
 - Code used by two or more features moves to `core/` or `shared/`.

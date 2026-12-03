@@ -1,87 +1,95 @@
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/theme.dart';
-import '../../../app/theme_mode.dart';
-import '../../../shared/widgets/message_view.dart';
-import 'catalog_providers.dart';
+import '../../../../app/theme.dart';
+import '../../../../shared/widgets/message_view.dart';
+import '../../../../shared/widgets/search_box.dart';
+import '../../../../shared/widgets/selectable_row.dart';
+import '../../../../shared/widgets/smooth_scroll_controller.dart';
+import '../../../settings/presentation/theme_toggle.dart';
+import '../catalog_providers.dart';
+import 'country_code_badge.dart';
 
-class CountryPanel extends ConsumerWidget {
+/// Sidebar: searchable country list, with the theme switch at the bottom.
+class CountryPanel extends ConsumerStatefulWidget {
   const CountryPanel({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = FluentTheme.of(context);
-    final typography = theme.typography;
-    final palette = AppPalette.of(context);
+  ConsumerState<CountryPanel> createState() => _CountryPanelState();
+}
+
+class _CountryPanelState extends ConsumerState<CountryPanel> {
+  final _scroll = SmoothScrollController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final countries = ref.watch(countriesProvider);
     final selected = ref.watch(selectedCountryProvider);
 
-    return Padding(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(FluentIcons.t_v_monitor, size: 20, color: palette.muted),
-              const SizedBox(width: 10),
-              Text('KayCast', style: typography.subtitle),
-            ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+          child: SearchBox(
+            placeholder: 'Search countries',
+            onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
           ),
-          const SizedBox(height: 32),
-          Text('Country',
-              style: typography.caption?.copyWith(color: palette.muted)),
-          const SizedBox(height: 8),
-          countries.when(
-            data: (list) => ComboBox<String>(
-              isExpanded: true,
-              popupColor: palette.surface,
-              elevation: 2,
-              icon: const Icon(FluentIcons.chevron_down),
-              iconSize: 10,
-              iconEnabledColor: palette.muted,
-              placeholder: Text('Choose a country',
-                  style: TextStyle(color: palette.muted)),
-              value: selected,
-              items: [
-                for (final c in list)
-                  ComboBoxItem<String>(
-                    value: c.code,
-                    child: Text('${c.flag}  ${c.name}'),
-                  ),
-              ],
-              onChanged: (code) {
-                if (code != null) {
-                  ref.read(selectedCountryProvider.notifier).select(code);
-                }
-              },
-            ),
+        ),
+        Expanded(
+          child: countries.when(
+            data: (list) {
+              final shown = _query.isEmpty
+                  ? list
+                  : list
+                      .where((c) => c.name.toLowerCase().contains(_query))
+                      .toList();
+              if (shown.isEmpty) {
+                return const MessageView('No countries found.');
+              }
+              return ListView.builder(
+                controller: _scroll,
+                padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                itemExtent: 40,
+                itemCount: shown.length,
+                itemBuilder: (context, i) {
+                  final c = shown[i];
+                  return SelectableRow(
+                    leading: CountryCodeBadge(c.code),
+                    title: c.name,
+                    selected: c.code == selected,
+                    onPressed: () => ref
+                        .read(selectedCountryProvider.notifier)
+                        .select(c.code),
+                  );
+                },
+              );
+            },
             loading: () => const MessageView.loading('Loading countries...'),
             error: (e, _) => MessageView.error(
               e.toString(),
               onRetry: () => ref.invalidate(countriesProvider),
             ),
           ),
-          const Spacer(),
-          Tooltip(
-            message: theme.brightness == Brightness.dark
-                ? 'Switch to light mode'
-                : 'Switch to dark mode',
-            child: IconButton(
-              icon: Icon(
-                theme.brightness == Brightness.dark
-                    ? FluentIcons.sunny
-                    : FluentIcons.clear_night,
-                size: 16,
-                color: palette.muted,
-              ),
-              onPressed: () =>
-                  ref.read(themeModeProvider.notifier).toggle(theme.brightness),
+        ),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          alignment: AlignmentDirectional.centerStart,
+          decoration: BoxDecoration(
+            border: Border(
+              top: BorderSide(color: AppPalette.of(context).border),
             ),
           ),
-        ],
-      ),
+          child: const ThemeToggle(),
+        ),
+      ],
     );
   }
 }
