@@ -29,9 +29,13 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
   /// The card's distance from the right and bottom edges.
   Offset _gap = const Offset(20, 20);
 
+  /// The card's size, measured while dragging: sizes can't be read while
+  /// the page is being built.
+  Size _cardSize = const Size(320, 240);
+
   /// Keeps the whole card inside [area].
   Offset _clamp(Offset gap, Size area) {
-    final card = _cardKey.currentContext?.size ?? const Size(320, 240);
+    final card = _cardSize;
     double fit(double value, double room) =>
         value.clamp(_margin, (room - _margin).clamp(_margin, double.infinity));
     return Offset(fit(gap.dx, area.width - card.width),
@@ -137,8 +141,10 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
             child: MouseRegion(
               cursor: SystemMouseCursors.move,
               child: GestureDetector(
-                onPanUpdate: (details) =>
-                    setState(() => _gap = _clamp(gap - details.delta, area)),
+                onPanUpdate: (details) => setState(() {
+                  _cardSize = _cardKey.currentContext?.size ?? _cardSize;
+                  _gap = _clamp(gap - details.delta, area);
+                }),
                 child: card,
               ),
             ),

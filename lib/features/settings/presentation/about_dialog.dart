@@ -5,6 +5,7 @@ import 'package:fluent_ui/fluent_ui.dart';
 import '../../../app/theme.dart';
 import '../../../core/constants/app_info.dart';
 import '../../../shared/widgets/app_logo.dart';
+import '../../feedback/presentation/feedback_dialog.dart';
 
 /// Opens About: version, who made the app, links and credits.
 Future<void> showAboutKayCast(BuildContext context) => showDialog<void>(
@@ -66,7 +67,14 @@ class _AboutDialog extends StatelessWidget {
             Wrap(
               children: [
                 link('Portfolio', AppInfo.portfolioUrl),
-                link('Report a problem', AppInfo.issuesUrl),
+                HyperlinkButton(
+                  onPressed: () {
+                    // About closes first, so open from the app's navigator.
+                    final navigator = Navigator.of(context)..pop();
+                    showFeedbackDialog(navigator.context);
+                  },
+                  child: const Text('Send feedback'),
+                ),
               ],
             ),
             const SizedBox(height: 16),

@@ -12,6 +12,8 @@ class AppInfo {
 
   static const String portfolioUrl = 'https://hirorims.netlify.app';
   static const String profileUrl = 'https://github.com/kayombo-falcom';
-  static const String issuesUrl =
-      'https://github.com/kayombo-falcom/kaycast/issues';
+
+  /// The Formspree form that delivers "Send feedback" messages to the
+  /// developer's inbox: the part after formspree.io/f/.
+  static const String feedbackFormId = 'mwlbelob';
 }

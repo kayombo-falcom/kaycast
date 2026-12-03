@@ -1,0 +1,160 @@
+import 'package:fluent_ui/fluent_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../app/theme.dart';
+import '../../../core/errors/failure.dart';
+import '../../../shared/widgets/empty_state.dart';
+import '../../catalog/presentation/catalog_providers.dart';
+import '../data/feedback_api.dart';
+
+final feedbackApiProvider =
+    Provider<FeedbackApi>((ref) => FeedbackApi(ref.watch(dioProvider)));
+
+/// A message box that goes straight to the developer. The email is
+/// optional, only for people who want a reply.
+Future<void> showFeedbackDialog(BuildContext context) => showDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      builder: (context) => const _FeedbackDialog(),
+    );
+
+class _FeedbackDialog extends ConsumerStatefulWidget {
+  const _FeedbackDialog();
+
+  @override
+  ConsumerState<_FeedbackDialog> createState() => _FeedbackDialogState();
+}
+
+class _FeedbackDialogState extends ConsumerState<_FeedbackDialog> {
+  final _message = TextEditingController();
+  final _email = TextEditingController();
+  bool _sending = false;
+  bool _sent = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _message.dispose();
+    _email.dispose();
+    super.dispose();
+  }
+
+  bool get _emailValid {
+    final email = _email.text.trim();
+    return email.isEmpty ||
+        RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email);
+  }
+
+  bool get _canSend =>
+      !_sending && _message.text.trim().isNotEmpty && _emailValid;
+
+  Future<void> _send() async {
+    setState(() {
+      _sending = true;
+      _error = null;
+    });
+    try {
+      await ref.read(feedbackApiProvider).send(
+            message: _message.text.trim(),
+            email: _email.text.trim(),
+          );
+      if (mounted) setState(() => _sent = true);
+    } on Failure catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final typography = FluentTheme.of(context).typography;
+    final palette = AppPalette.of(context);
+    final error = _error;
+    void close() => Navigator.of(context).pop();
+
+    if (_sent) {
+      return ContentDialog(
+        constraints: const BoxConstraints(maxWidth: 440),
+        content: EmptyState(
+          icon: FluentIcons.check_mark,
+          title: 'Message sent',
+          message: _email.text.trim().isEmpty
+              ? 'Thank you. Your message is on its way.'
+              : 'Thank you. You will get a reply at ${_email.text.trim()}.',
+          actionLabel: 'Close',
+          onAction: close,
+        ),
+      );
+    }
+
+    return ContentDialog(
+      constraints: const BoxConstraints(maxWidth: 440),
+      title: const Text('Send feedback'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Found a problem or have an idea? Write it here and it goes '
+              'straight to the developer.',
+              style: typography.body?.copyWith(color: palette.muted),
+            ),
+            const SizedBox(height: 16),
+            InfoLabel(
+              label: 'Message',
+              child: TextBox(
+                controller: _message,
+                autofocus: true,
+                minLines: 4,
+                maxLines: 8,
+                maxLength: 2000,
+                placeholder: 'What happened, or what would you like to see?',
+                onChanged: (_) => setState(() {}),
+              ),
+            ),
+            const SizedBox(height: 12),
+            InfoLabel(
+              label: 'Your email (optional, for a reply)',
+              child: TextBox(
+                controller: _email,
+                placeholder: 'name@example.com',
+                keyboardType: TextInputType.emailAddress,
+                onChanged: (_) => setState(() {}),
+                onSubmitted: (_) {
+                  if (_canSend) _send();
+                },
+              ),
+            ),
+            if (!_emailValid)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text('Check the email address, or leave it empty.',
+                    style:
+                        typography.caption?.copyWith(color: AppColors.warning)),
+              ),
+            if (error != null) ...[
+              const SizedBox(height: 12),
+              InfoBar(
+                title: const Text('Not sent'),
+                content: Text(error),
+                severity: InfoBarSeverity.warning,
+              ),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        Button(onPressed: close, child: const Text('Cancel')),
+        FilledButton(
+          onPressed: _canSend ? _send : null,
+          child: _sending
+              ? const SizedBox(
+                  width: 16, height: 16, child: ProgressRing(strokeWidth: 2))
+              : Text(error == null ? 'Send' : 'Try again'),
+        ),
+      ],
+    );
+  }
+}

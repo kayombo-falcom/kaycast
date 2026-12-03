@@ -1,5 +1,6 @@
 import 'package:drift/native.dart';
 import 'package:fluent_ui/fluent_ui.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaycast/app/home_screen.dart';
@@ -9,8 +10,11 @@ import 'package:kaycast/core/database/database_provider.dart';
 import 'package:kaycast/features/catalog/domain/catalog_repository.dart';
 import 'package:kaycast/features/catalog/domain/entities.dart';
 import 'package:kaycast/features/catalog/presentation/catalog_providers.dart';
+import 'package:kaycast/features/feedback/data/feedback_api.dart';
+import 'package:kaycast/features/feedback/presentation/feedback_dialog.dart';
 import 'package:kaycast/features/player/presentation/playback_controller.dart';
 import 'package:kaycast/features/player/presentation/player_providers.dart';
+import 'package:kaycast/shared/widgets/filter_chip.dart';
 
 class FakeRepository implements CatalogRepository {
   int refreshes = 0;
@@ -45,13 +49,22 @@ class FakeRepository implements CatalogRepository {
       DateTime.now().subtract(const Duration(hours: 2));
 }
 
+class FakeFeedbackApi implements FeedbackApi {
+  final messages = <String>[];
+
+  @override
+  Future<void> send({required String message, String? email}) async =>
+      messages.add(message);
+}
+
 /// No real video player in tests.
 class IdlePlayback extends PlaybackController {
   @override
   PlaybackState build() => const PlaybackState();
 }
 
-Future<FakeRepository> pumpHome(WidgetTester tester, Size size) async {
+Future<FakeRepository> pumpHome(WidgetTester tester, Size size,
+    {FeedbackApi? feedback}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -63,6 +76,7 @@ Future<FakeRepository> pumpHome(WidgetTester tester, Size size) async {
       catalogRepositoryProvider.overrideWithValue(repo),
       appDatabaseProvider.overrideWithValue(db),
       playbackProvider.overrideWith(IdlePlayback.new),
+      if (feedback != null) feedbackApiProvider.overrideWithValue(feedback),
     ],
     child: FluentApp(theme: AppTheme.dark, home: const HomeScreen()),
   ));
@@ -144,6 +158,35 @@ void main() {
         ProviderScope.containerOf(tester.element(find.byType(HomeScreen)));
     expect(container.read(selectedChannelProvider)?.id, 'TZ-7');
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('chip rows can be dragged with the mouse', (tester) async {
+    await pumpHome(tester, const Size(640, 440));
+    await tester.tap(find.text('Choose a country'));
+    await tester.pumpAndSettle();
+    final list = find.descendant(
+        of: find.byType(FilterChipRow), matching: find.byType(Scrollable));
+    expect(tester.state<ScrollableState>(list).position.pixels, 0);
+
+    await tester.drag(find.text('All regions'), const Offset(-200, 0),
+        kind: PointerDeviceKind.mouse);
+    await tester.pumpAndSettle();
+    expect(tester.state<ScrollableState>(list).position.pixels, greaterThan(0));
+  });
+
+  testWidgets('feedback is sent from inside the app', (tester) async {
+    final api = FakeFeedbackApi();
+    await pumpHome(tester, const Size(1280, 720), feedback: api);
+    await tester.tap(find.byTooltip('Send feedback'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextBox).at(0), 'Great app');
+    await tester.pump();
+    await tester.tap(find.text('Send'));
+    await tester.pumpAndSettle();
+
+    expect(api.messages, ['Great app']);
+    expect(find.text('Message sent'), findsOneWidget);
   });
 
   testWidgets('refresh reloads the channel data', (tester) async {

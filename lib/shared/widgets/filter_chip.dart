@@ -57,7 +57,7 @@ class FilterChip extends StatelessWidget {
 }
 
 /// Filter chips in one horizontal line. Scrolls sideways when they don't
-/// fit, with the mouse wheel too.
+/// fit: drag, or use the mouse wheel.
 class FilterChipRow extends StatefulWidget {
   const FilterChipRow({super.key, required this.children});
 
@@ -92,12 +92,18 @@ class _FilterChipRowState extends State<FilterChipRow> {
       onPointerSignal: _onWheel,
       child: SizedBox(
         height: 34,
-        child: ListView.separated(
-          controller: _scroll,
-          scrollDirection: Axis.horizontal,
-          itemCount: widget.children.length,
-          separatorBuilder: (_, __) => const SizedBox(width: 8),
-          itemBuilder: (_, i) => widget.children[i],
+        // Desktop lists ignore mouse drags by default; let the chips be
+        // dragged sideways too.
+        child: ScrollConfiguration(
+          behavior: ScrollConfiguration.of(context)
+              .copyWith(dragDevices: PointerDeviceKind.values.toSet()),
+          child: ListView.separated(
+            controller: _scroll,
+            scrollDirection: Axis.horizontal,
+            itemCount: widget.children.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 8),
+            itemBuilder: (_, i) => widget.children[i],
+          ),
         ),
       ),
     );
