@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/navigation.dart';
 import '../../../../app/theme.dart';
+import '../../../../shared/widgets/logo_tile_color.dart';
 import '../../../catalog/domain/entities.dart';
 import '../../../library/presentation/library_providers.dart';
 import '../../../player/presentation/player_providers.dart';
@@ -40,6 +41,10 @@ class HomeHero extends ConsumerWidget {
     final playing =
         ref.watch(playbackProvider.select((p) => p.channel?.id)) == channel.id;
     void watch() => watchChannel(ref, channel);
+    final tile = ref
+        .watch(logoTileColorProvider(
+            (url: channel.logoUrl, width: _Logo.width(context))))
+        .value;
 
     final thumbnail = HoverButton(
       onPressed: watch,
@@ -50,7 +55,7 @@ class HomeHero extends ConsumerWidget {
           child: AnimatedContainer(
             duration: kAppTransition,
             decoration: BoxDecoration(
-              color: AppColors.surface,
+              color: tile ?? AppColors.surface,
               borderRadius: BorderRadius.circular(AppRadius.panel),
               border: Border.all(
                 width: 2,
@@ -69,7 +74,15 @@ class HomeHero extends ConsumerWidget {
                     child: _Logo(channel: channel, fallbackSize: 48),
                   ),
                 ),
-                const Positioned(top: 14, left: 14, child: LiveBadge()),
+                Positioned(
+                  top: 14,
+                  left: 14,
+                  child: NowPlayingIndicator(
+                    channelId: channel.id,
+                    badge: true,
+                    fallback: const LiveBadge(),
+                  ),
+                ),
                 if (quality != null)
                   Positioned(
                     top: 14,
@@ -89,10 +102,10 @@ class HomeHero extends ConsumerWidget {
                     ),
                   ),
                 Center(
-                  child: NowPlayingIndicator(
-                    channelId: channel.id,
-                    badge: true,
-                    fallback: AnimatedScale(
+                  child: AnimatedOpacity(
+                    duration: kAppTransition,
+                    opacity: playing ? 0 : 1,
+                    child: AnimatedScale(
                       duration: kAppTransition,
                       scale: states.contains(WidgetState.hovered) ? 1.08 : 1,
                       child: Container(
@@ -130,12 +143,13 @@ class HomeHero extends ConsumerWidget {
         const SizedBox(height: 14),
         Row(
           children: [
-            Container(
+            AnimatedContainer(
+              duration: kAppTransition,
               width: 56,
               height: 56,
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: AppColors.surface,
+                color: tile ?? AppColors.surface,
                 borderRadius: BorderRadius.circular(AppRadius.panel),
                 border: Border.all(color: palette.border),
               ),
@@ -241,6 +255,10 @@ class _Logo extends StatelessWidget {
   final Channel channel;
   final double fallbackSize;
 
+  /// Decode size, shared with the tile colour so the image is read once.
+  static int width(BuildContext context) =>
+      (240 * MediaQuery.devicePixelRatioOf(context)).round();
+
   @override
   Widget build(BuildContext context) {
     final letter = Center(
@@ -260,7 +278,7 @@ class _Logo extends StatelessWidget {
     return Image.network(
       url,
       fit: BoxFit.contain,
-      cacheWidth: (240 * MediaQuery.devicePixelRatioOf(context)).round(),
+      cacheWidth: width(context),
       errorBuilder: (_, __, ___) => letter,
     );
   }

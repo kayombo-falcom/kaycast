@@ -58,8 +58,7 @@ class LibraryStore {
   /// Pinned country codes, in the order they were pinned.
   Future<void> clearHistory() => _db.customStatement('DELETE FROM history');
 
-  Future<void> clearFavorites() =>
-      _db.customStatement('DELETE FROM favorites');
+  Future<void> clearFavorites() => _db.customStatement('DELETE FROM favorites');
 
   Future<List<String>> pinnedCountries() =>
       _ids('SELECT code FROM pinned_countries ORDER BY pinned_at');

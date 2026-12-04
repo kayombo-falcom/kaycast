@@ -1,14 +1,17 @@
 import 'package:fluent_ui/fluent_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../shared/widgets/logo_tile_color.dart';
 import '../../../catalog/domain/entities.dart';
+import '../../../player/presentation/player_providers.dart';
 import '../../../player/presentation/widgets/now_playing_indicator.dart';
 import '../../../search/presentation/search_providers.dart';
 import 'live_badge.dart';
 
-/// A channel in the Home grid: large logo tile with a LIVE or Offline
-/// badge, then the name and categories.
-class ChannelCard extends StatelessWidget {
+/// A channel in the Home grid: large logo tile, coloured to suit the logo,
+/// with a LIVE, Offline or Playing badge, then the name and categories.
+class ChannelCard extends ConsumerWidget {
   const ChannelCard({
     super.key,
     required this.channel,
@@ -23,10 +26,15 @@ class ChannelCard extends StatelessWidget {
   final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final palette = AppPalette.of(context);
     final typography = FluentTheme.of(context).typography;
     final logo = channel.logoUrl;
+    final logoWidth = (200 * MediaQuery.devicePixelRatioOf(context)).round();
+    final tile =
+        ref.watch(logoTileColorProvider((url: logo, width: logoWidth))).value;
+    final playing =
+        ref.watch(playbackProvider.select((p) => p.channel?.id == channel.id));
     final letter = Text(
       channel.name.isEmpty ? '?' : channel.name.characters.first.toUpperCase(),
       style: typography.title?.copyWith(color: AppColors.accent),
@@ -47,11 +55,11 @@ class ChannelCard extends StatelessWidget {
                   duration: kAppTransition,
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: AppColors.surface,
+                    color: tile ?? AppColors.surface,
                     borderRadius: BorderRadius.circular(AppRadius.panel),
                     border: Border.all(
                       width: 2,
-                      color: states.contains(WidgetState.hovered)
+                      color: playing || states.contains(WidgetState.hovered)
                           ? palette.highlight
                           : palette.border,
                     ),
@@ -66,20 +74,18 @@ class ChannelCard extends StatelessWidget {
                             : Image.network(
                                 logo,
                                 fit: BoxFit.contain,
-                                cacheWidth: (200 *
-                                        MediaQuery.devicePixelRatioOf(context))
-                                    .round(),
+                                cacheWidth: logoWidth,
                                 errorBuilder: (_, __, ___) => letter,
                               ),
-                      ),
-                      Center(
-                        child: NowPlayingIndicator(
-                            channelId: channel.id, badge: true),
                       ),
                       Positioned(
                         top: -12,
                         left: -12,
-                        child: LiveBadge(offline: offline),
+                        child: NowPlayingIndicator(
+                          channelId: channel.id,
+                          badge: true,
+                          fallback: LiveBadge(offline: offline),
+                        ),
                       ),
                       if (favorite)
                         Positioned(

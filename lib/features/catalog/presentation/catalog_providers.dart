@@ -64,13 +64,18 @@ final lastUpdatedProvider = FutureProvider<DateTime?>(
   (ref) => ref.watch(catalogRepositoryProvider).lastUpdated(),
 );
 
-/// The country being browsed. Watching a channel switches it to the
-/// channel's country.
+/// The country being browsed, or null for suggestions from every country.
+/// Watching a channel switches it to the channel's country.
 class SelectedCountry extends Notifier<String?> {
   @override
   String? build() => null;
 
-  void select(String code) {
+  void select(String code) => _set(code);
+
+  /// Back to suggestions from every country.
+  void clear() => _set(null);
+
+  void _set(String? code) {
     if (code == state) return;
     state = code;
     ref.read(searchQueryProvider.notifier).set('');

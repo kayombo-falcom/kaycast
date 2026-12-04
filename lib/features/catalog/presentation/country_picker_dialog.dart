@@ -90,8 +90,8 @@ class _PickerState extends ConsumerState<_Picker> {
   Widget build(BuildContext context) {
     final countries = ref.watch(countriesProvider);
     final pinned = ref.watch(pinnedCountriesProvider).value ?? const [];
-    final selected = ref.watch(
-        widget.home ? homeCountryProvider : selectedCountryProvider);
+    final selected =
+        ref.watch(widget.home ? homeCountryProvider : selectedCountryProvider);
     final typography = FluentTheme.of(context).typography;
     final palette = AppPalette.of(context);
 
@@ -117,6 +117,21 @@ class _PickerState extends ConsumerState<_Picker> {
             ),
         ]),
         const SizedBox(height: 12),
+        if (!widget.home)
+          SizedBox(
+            height: 44,
+            child: SelectableRow(
+              leading: Icon(FluentIcons.globe, size: 16, color: palette.muted),
+              title: 'Worldwide',
+              subtitle: 'Suggested channels from every country',
+              selected: selected == null,
+              onPressed: () {
+                ref.read(selectedCountryProvider.notifier).clear();
+                ref.read(currentViewProvider.notifier).show(AppView.home);
+                Navigator.of(context).pop();
+              },
+            ),
+          ),
         Expanded(
           child: countries.when(
             loading: () => const MessageView.loading('Loading countries...'),

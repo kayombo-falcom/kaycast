@@ -20,23 +20,37 @@ class NowPlayingIndicator extends ConsumerWidget {
   final String channelId;
   final Widget fallback;
 
-  /// In a pill, to sit over a channel's logo.
+  /// As a PLAYING pill in the style of the LIVE badge it takes the place
+  /// of, cross-fading with [fallback].
   final bool badge;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final playback = ref.watch(playbackProvider);
-    if (playback.channel?.id != channelId) return fallback;
+    final indicator = _indicator(context, ref);
+    if (!badge) return indicator ?? fallback;
+    return AnimatedSwitcher(
+      duration: kAppTransition,
+      layoutBuilder: (current, previous) => Stack(
+        alignment: AlignmentDirectional.centerStart,
+        children: [...previous, if (current != null) current],
+      ),
+      child: indicator ?? fallback,
+    );
+  }
 
-    final palette = AppPalette.of(context);
-    final color = palette.highlight;
+  Widget? _indicator(BuildContext context, WidgetRef ref) {
+    final playback = ref.watch(playbackProvider);
+    if (playback.channel?.id != channelId) return null;
+
+    final color = badge ? AppColors.white : AppPalette.of(context).highlight;
     final player = ref.watch(playerProvider);
     final Widget? mark = switch (playback.phase) {
       PlaybackPhase.connecting ||
       PlaybackPhase.tryingBackup ||
       PlaybackPhase.buffering =>
-        const SizedBox.square(
-            dimension: 12, child: ProgressRing(strokeWidth: 2)),
+        SizedBox.square(
+            dimension: 12,
+            child: ProgressRing(strokeWidth: 2, activeColor: color)),
       PlaybackPhase.playing => StreamBuilder<bool>(
           stream: player.stream.playing,
           initialData: player.state.playing,
@@ -45,29 +59,34 @@ class NowPlayingIndicator extends ConsumerWidget {
         ),
       _ => null,
     };
-    if (mark == null) return fallback;
+    if (mark == null) return null;
 
     final label = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         ExcludeSemantics(child: mark),
-        const SizedBox(width: 6),
+        SizedBox(width: badge ? 5 : 6),
         Text(
-          'Playing',
-          style: FluentTheme.of(context)
-              .typography
-              .caption
-              ?.copyWith(color: color, fontWeight: FontWeight.w600),
+          badge ? 'PLAYING' : 'Playing',
+          style: badge
+              ? const TextStyle(
+                  color: AppColors.white,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                )
+              : FluentTheme.of(context)
+                  .typography
+                  .caption
+                  ?.copyWith(color: color, fontWeight: FontWeight.w600),
         ),
       ],
     );
     if (!badge) return label;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
       decoration: BoxDecoration(
-        color: palette.surface,
+        color: AppColors.brand,
         borderRadius: BorderRadius.circular(AppRadius.pill),
-        border: Border.all(color: color),
       ),
       child: label,
     );

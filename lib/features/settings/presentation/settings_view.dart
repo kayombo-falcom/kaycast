@@ -99,11 +99,11 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
           _Row(
             label: 'Home country',
             detail: country == null
-                ? 'Not chosen yet'
+                ? 'None. KayCast opens with channels from around the world.'
                 : 'KayCast opens with channels from ${country.name}.',
             action: Button(
               onPressed: () => showCountryPicker(context, home: true),
-              child: const Text('Change'),
+              child: Text(country == null ? 'Choose' : 'Change'),
             ),
           ),
           _Row(

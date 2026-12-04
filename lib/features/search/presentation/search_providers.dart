@@ -96,7 +96,9 @@ final searchResultsProvider = FutureProvider<List<SearchGroup>>((ref) async {
 
   final byCountry = <String, List<Channel>>{};
   for (final c in channels.values) {
-    if (!options.allCountries && c.countryCode != home) continue;
+    if (!options.allCountries && home != null && c.countryCode != home) {
+      continue;
+    }
     if (options.category != null && !c.categories.contains(options.category)) {
       continue;
     }

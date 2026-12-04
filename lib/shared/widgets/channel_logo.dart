@@ -1,27 +1,33 @@
 import 'package:fluent_ui/fluent_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme.dart';
+import 'logo_tile_color.dart';
 
-/// Channel logo on a navy tile in both themes: most logos are made for dark
-/// backgrounds and vanish on light ones.
+/// Channel logo on a tile coloured to suit it (navy until that is known).
 /// Shows the first letter when there is no logo or it fails to load.
-class ChannelLogo extends StatelessWidget {
+class ChannelLogo extends ConsumerWidget {
   const ChannelLogo({super.key, required this.name, this.url});
 
   final String name;
   final String? url;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final palette = AppPalette.of(context);
     final logo = url;
-    return Container(
+    // Decode at display size: long lists stay light on memory.
+    final width = (40 * MediaQuery.devicePixelRatioOf(context)).round();
+    final tile =
+        ref.watch(logoTileColorProvider((url: logo, width: width))).value;
+    return AnimatedContainer(
+      duration: kAppTransition,
       width: 44,
       height: 32,
       padding: const EdgeInsets.all(3),
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: tile ?? AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.small),
         border: Border.all(color: palette.border),
       ),
@@ -30,8 +36,7 @@ class ChannelLogo extends StatelessWidget {
           : Image.network(
               logo,
               fit: BoxFit.contain,
-              // Decode at display size: long lists stay light on memory.
-              cacheWidth: (40 * MediaQuery.devicePixelRatioOf(context)).round(),
+              cacheWidth: width,
               frameBuilder: (_, child, frame, loadedSync) => loadedSync
                   ? child
                   : AnimatedOpacity(
