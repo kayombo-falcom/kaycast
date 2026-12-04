@@ -42,9 +42,8 @@ bool RestorePlacement(HWND hwnd) {
       !MonitorFromRect(&placement.rcNormalPosition, MONITOR_DEFAULTTONULL)) {
     return false;
   }
-  if (placement.showCmd != SW_SHOWMAXIMIZED) {
-    placement.showCmd = SW_SHOWNORMAL;
-  }
+  // Always opens maximized; the saved size is used when restored down.
+  placement.showCmd = SW_SHOWMAXIMIZED;
   return SetWindowPlacement(hwnd, &placement);
 }
 
@@ -180,7 +179,7 @@ bool Win32Window::Create(const std::wstring& title,
 }
 
 bool Win32Window::Show() {
-  // As the user left it, or maximized on the first launch.
+  // Maximized, at the user's last position when restored down.
   return RestorePlacement(window_handle_) ||
          ShowWindow(window_handle_, SW_SHOWMAXIMIZED);
 }
@@ -231,6 +230,12 @@ Win32Window::MessageHandler(HWND hwnd,
       return 0;
     }
     case WM_SIZE: {
+      // Keep the app's size while minimized. Shrinking it to 0x0 makes
+      // Flutter wait for a frame on restore that a playing video can
+      // block, freezing the app (worst in full screen).
+      if (wparam == SIZE_MINIMIZED) {
+        return 0;
+      }
       RECT rect = GetClientArea();
       if (child_content_ != nullptr) {
         // Size and position the child window.

@@ -23,8 +23,8 @@ final videoControllerProvider = Provider<VideoController>((ref) {
   return controller;
 });
 
-/// Unfreezes the picture after window changes. Setting the output size and
-/// then back to automatic makes the video library create a fresh output.
+/// Unfreezes the picture after returning to the app: setting the output
+/// size and back to automatic creates a fresh output.
 Future<void> rebuildVideoOutput(VideoController controller) async {
   final width = controller.player.state.width;
   final height = controller.player.state.height;
