@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 
+import '../../youtube_live/presentation/live_player.dart';
 import 'fullscreen_controller.dart';
 import 'playback_controller.dart';
 
@@ -36,6 +37,19 @@ Future<void> rebuildVideoOutput(VideoController controller) async {
 /// What is playing, with stream fallback and volume actions.
 final playbackProvider =
     NotifierProvider<PlaybackController, PlaybackState>(PlaybackController.new);
+
+/// Whether the picture is playing rather than paused, from whichever player
+/// shows it: the main one, or YouTube's for a YouTube station.
+final playingProvider = Provider<bool>((ref) {
+  if (ref
+      .watch(playbackProvider.select((p) => p.channel?.isYouTube ?? false))) {
+    return ref.watch(livePlayerProvider.select((s) => s.playing));
+  }
+  final player = ref.watch(playerProvider);
+  final sub = player.stream.playing.listen((_) => ref.invalidateSelf());
+  ref.onDispose(sub.cancel);
+  return player.state.playing;
+});
 
 /// Whether the window is in full screen.
 final fullscreenProvider =

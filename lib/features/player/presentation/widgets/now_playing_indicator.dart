@@ -43,7 +43,6 @@ class NowPlayingIndicator extends ConsumerWidget {
     if (playback.channel?.id != channelId) return null;
 
     final color = badge ? AppColors.white : AppPalette.of(context).highlight;
-    final player = ref.watch(playerProvider);
     final Widget? mark = switch (playback.phase) {
       PlaybackPhase.connecting ||
       PlaybackPhase.tryingBackup ||
@@ -51,12 +50,8 @@ class NowPlayingIndicator extends ConsumerWidget {
         SizedBox.square(
             dimension: 12,
             child: ProgressRing(strokeWidth: 2, activeColor: color)),
-      PlaybackPhase.playing => StreamBuilder<bool>(
-          stream: player.stream.playing,
-          initialData: player.state.playing,
-          builder: (context, snap) =>
-              _SoundBars(color: color, moving: snap.data ?? false),
-        ),
+      PlaybackPhase.playing =>
+        _SoundBars(color: color, moving: ref.watch(playingProvider)),
       _ => null,
     };
     if (mark == null) return null;

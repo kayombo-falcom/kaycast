@@ -225,8 +225,8 @@ class HomeHero extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        // Navy into logo blue in dark mode; white into a light wash of logo
-        // blue in light mode.
+        // The app's only gradient. Navy into logo blue in dark mode; white
+        // into a light wash of logo blue in light mode.
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,

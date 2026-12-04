@@ -7,6 +7,7 @@ import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/filter_chip.dart';
 import '../../../shared/widgets/message_view.dart';
 import '../../../shared/widgets/search_box.dart';
+import '../../../shared/widgets/section_title.dart';
 import '../../../shared/widgets/skeleton_box.dart';
 import '../../../shared/widgets/skeleton_pulse.dart';
 import '../../../shared/widgets/smooth_scroll_controller.dart';
@@ -90,8 +91,6 @@ class _HomeViewState extends ConsumerState<HomeView> {
   @override
   Widget build(BuildContext context) {
     final code = ref.watch(selectedCountryProvider);
-    final typography = FluentTheme.of(context).typography;
-    final palette = AppPalette.of(context);
     final countries = {
       for (final c in ref.watch(countriesProvider).value ?? const <Country>[])
         c.code: c,
@@ -145,28 +144,6 @@ class _HomeViewState extends ConsumerState<HomeView> {
           onPressed: () => watchChannel(ref, c),
         );
 
-    Widget sectionTitle(String title, {String? count}) => Padding(
-          padding: const EdgeInsets.fromLTRB(24, 28, 24, 14),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Flexible(
-                child: Text(title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: typography.subtitle
-                        ?.copyWith(fontWeight: FontWeight.w800)),
-              ),
-              if (count != null) ...[
-                const SizedBox(width: 12),
-                Text(count,
-                    style: typography.body?.copyWith(color: palette.muted)),
-              ],
-            ],
-          ),
-        );
-
     return CustomScrollView(
       controller: _scroll,
       slivers: [
@@ -216,7 +193,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
           ]),
         ),
         SliverToBoxAdapter(
-          child: sectionTitle(
+          child: SectionTitle(
             countryName == null
                 ? 'Suggested from around the world'
                 : 'Live in $countryName',
@@ -267,7 +244,8 @@ class _HomeViewState extends ConsumerState<HomeView> {
                 ),
         ),
         if (worldNews.isNotEmpty) ...[
-          SliverToBoxAdapter(child: sectionTitle('News from around the world')),
+          const SliverToBoxAdapter(
+              child: SectionTitle('News from around the world')),
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
             sliver: SliverGrid.builder(

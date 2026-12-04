@@ -19,4 +19,13 @@ class ApiConstants {
 
   /// How long a stream may try to start before the next one is tried.
   static const Duration streamStartTimeout = Duration(seconds: 10);
+
+  /// YouTube Live list and player page, published by
+  /// .github/workflows/live.yml from the live/ folder.
+  static const String liveBaseUrl = 'https://kayombo-falcom.github.io/kaycast/';
+  static const String liveList = 'live.json';
+  static const String livePlayer = 'player.html';
+
+  /// YouTube's player loads more slowly than a plain stream.
+  static const Duration liveStartTimeout = Duration(seconds: 25);
 }

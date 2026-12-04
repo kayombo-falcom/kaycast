@@ -6,6 +6,7 @@ import '../../features/catalog/presentation/country_picker_dialog.dart';
 import '../../features/catalog/presentation/sidebar/country_code_badge.dart';
 import '../../features/library/presentation/library_providers.dart';
 import '../../features/settings/presentation/theme_toggle.dart';
+import '../../features/youtube_live/presentation/live_providers.dart';
 import '../../shared/widgets/selectable_row.dart';
 import '../navigation.dart';
 import '../theme.dart';
@@ -27,6 +28,7 @@ class AppSidebar extends ConsumerWidget {
     };
     final selectedCountry = ref.watch(selectedCountryProvider);
     final favorites = ref.watch(favoritesProvider).value?.length ?? 0;
+    final live = ref.watch(playableLiveChannelsProvider).length;
     final palette = AppPalette.of(context);
     final typography = FluentTheme.of(context).typography;
 
@@ -54,6 +56,8 @@ class AppSidebar extends ConsumerWidget {
             children: [
               item(AppView.home, WindowsIcons.home, 'Home'),
               item(AppView.search, WindowsIcons.search, 'Search'),
+              item(AppView.live, WindowsIcons.streaming,
+                  live == 0 ? 'YouTube Live' : 'YouTube Live ($live)'),
               item(AppView.favorites, WindowsIcons.favorite_star,
                   favorites == 0 ? 'Favorites' : 'Favorites ($favorites)'),
               item(AppView.recent, WindowsIcons.history, 'Recently watched'),

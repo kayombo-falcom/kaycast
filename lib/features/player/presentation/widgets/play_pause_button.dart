@@ -8,21 +8,13 @@ class PlayPauseButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final player = ref.watch(playerProvider);
-    return StreamBuilder<bool>(
-      stream: player.stream.playing,
-      initialData: player.state.playing,
-      builder: (context, snap) {
-        final playing = snap.data ?? false;
-        return Tooltip(
-          message: playing ? 'Pause (Space)' : 'Play (Space)',
-          child: IconButton(
-            icon: Icon(playing ? WindowsIcons.pause : WindowsIcons.play,
-                size: 18),
-            onPressed: ref.read(playbackProvider.notifier).playOrPause,
-          ),
-        );
-      },
+    final playing = ref.watch(playingProvider);
+    return Tooltip(
+      message: playing ? 'Pause (Space)' : 'Play (Space)',
+      child: IconButton(
+        icon: Icon(playing ? WindowsIcons.pause : WindowsIcons.play, size: 18),
+        onPressed: ref.read(playbackProvider.notifier).playOrPause,
+      ),
     );
   }
 }

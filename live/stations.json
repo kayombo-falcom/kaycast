@@ -1,0 +1,17 @@
+[
+  { "id": "clouds-tv", "name": "Clouds TV", "country": "TZ", "channelId": "UCiFunlF9SIjwD82NHUAXfwg" },
+  { "id": "wasafi-tv", "name": "Wasafi TV", "country": "TZ", "channelId": "UCDV6uqv0ln3KhXDm_eHa_GQ" },
+  { "id": "itv-tanzania", "name": "ITV Tanzania", "country": "TZ", "channelId": "UCyN1Hc5TIXDFYUZwcrjhPzQ" },
+  { "id": "eatv", "name": "East Africa TV", "country": "TZ", "channelId": "UCY5gAE5uhxLq-kO6QOTrBNA" },
+  { "id": "citizen-tv", "name": "Citizen TV", "country": "KE", "channelId": "UClLuu9p9zMmE4TDg8s2E2cQ" },
+  { "id": "nbs-tv", "name": "NBS TV", "country": "UG", "channelId": "UCk07dPKjgXke0RsFyYsll7Q" },
+  { "id": "ntv-uganda", "name": "NTV Uganda", "country": "UG", "channelId": "UCwga1dPCqBddbtq5KYRii2g" },
+  { "id": "tv1-rwanda", "name": "TV1 Rwanda", "country": "RW", "channelId": "UCweH7GISNi4dkJLXtO1tqDQ" },
+  { "id": "rba-tv", "name": "RBA TV", "country": "RW", "channelId": "UCRjLGSdK92JN4UJNzg2L92Q" },
+  { "id": "africanews", "name": "Africanews", "country": null, "channelId": "UC1_E8NeF5QHY2dtdLRBCCLA" },
+  { "id": "al-jazeera-english", "name": "Al Jazeera English", "country": null, "channelId": "UCNye-wNBqNL5ZzHSJj3l8Bg" },
+  { "id": "france-24-english", "name": "France 24 English", "country": null, "channelId": "UCQfwfsi5VrQ8yKZ-UWmAEFg" },
+  { "id": "dw-news", "name": "DW News", "country": null, "channelId": "UCknLrEdhRCp1aegoMqRaCZg" },
+  { "id": "trt-world", "name": "TRT World", "country": null, "channelId": "UC7fWeaHhqgM4Ry-RMpM2YYw" },
+  { "id": "sky-news", "name": "Sky News", "country": null, "channelId": "UCoMdktPbSTixAyNGwb-UYkQ" }
+]

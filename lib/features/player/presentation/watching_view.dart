@@ -6,11 +6,13 @@ import '../../../app/theme.dart';
 import '../../catalog/presentation/catalog_providers.dart';
 import '../../catalog/presentation/channels/channel_list.dart';
 import '../../library/presentation/library_providers.dart';
+import '../../youtube_live/presentation/widgets/live_station_list.dart';
 import 'player_providers.dart';
 import 'player_view.dart';
 
-/// The player with the country's channel list beside it. Full screen shows
-/// only the player.
+/// The player with the country's channel list beside it; for a YouTube
+/// station, the YouTube Live stations instead. Full screen shows only the
+/// player.
 class WatchingView extends ConsumerWidget {
   const WatchingView({super.key});
 
@@ -22,6 +24,7 @@ class WatchingView extends ConsumerWidget {
     if (ref.watch(fullscreenProvider)) return const PlayerView();
 
     final channel = ref.watch(playbackProvider).channel;
+    final youtube = channel?.isYouTube ?? false;
     final typography = FluentTheme.of(context).typography;
     final palette = AppPalette.of(context);
     final favorite = channel != null &&
@@ -32,6 +35,8 @@ class WatchingView extends ConsumerWidget {
         ?.where((c) => c.code == channel?.countryCode)
         .firstOrNull
         ?.name;
+    final subtitle =
+        youtube ? 'YouTube Live · ${countryName ?? 'World'}' : countryName;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -60,14 +65,16 @@ class WatchingView extends ConsumerWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: typography.subtitle),
-                          if (countryName != null)
-                            Text(countryName,
+                          if (subtitle != null)
+                            Text(subtitle,
                                 style: typography.caption
                                     ?.copyWith(color: palette.muted)),
                         ],
                       ),
                     ),
-                    if (channel != null)
+                    // Favorites hold catalogue channels; YouTube stations
+                    // come and go with the live list.
+                    if (channel != null && !youtube)
                       Tooltip(
                         message: favorite
                             ? 'Remove from favorites'
@@ -95,7 +102,10 @@ class WatchingView extends ConsumerWidget {
         ),
         if (MediaQuery.sizeOf(context).width >= _listMinWindowWidth) ...[
           Container(width: 1, color: palette.border),
-          const SizedBox(width: 320, child: ChannelList()),
+          SizedBox(
+            width: 320,
+            child: youtube ? const LiveStationList() : const ChannelList(),
+          ),
         ],
       ],
     );

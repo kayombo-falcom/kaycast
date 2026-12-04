@@ -5,7 +5,7 @@ import '../features/catalog/presentation/catalog_providers.dart';
 import '../features/search/presentation/search_providers.dart';
 
 /// The screens of the app shell.
-enum AppView { home, search, favorites, recent, watching, settings }
+enum AppView { home, search, live, favorites, recent, watching, settings }
 
 /// Which screen the shell shows. Remembers the screen before Watching, so
 /// Back returns there.
@@ -41,9 +41,12 @@ final currentViewProvider =
     NotifierProvider<CurrentView, AppView>(CurrentView.new);
 
 /// Plays [channel] and opens Watching. Also switches to the channel's
-/// country, so the side list and Up/Down follow it.
+/// country, so the side list and Up/Down follow it; YouTube stations leave
+/// the country as it is, so the two kinds never mix.
 void watchChannel(WidgetRef ref, Channel channel) {
-  ref.read(selectedCountryProvider.notifier).select(channel.countryCode);
+  if (!channel.isYouTube) {
+    ref.read(selectedCountryProvider.notifier).select(channel.countryCode);
+  }
   ref.read(selectedChannelProvider.notifier).select(channel);
   ref.read(currentViewProvider.notifier).show(AppView.watching);
 }

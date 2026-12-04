@@ -18,12 +18,16 @@ class ChannelCard extends ConsumerWidget {
     required this.offline,
     required this.favorite,
     required this.onPressed,
+    this.caption,
   });
 
   final Channel channel;
   final bool offline;
   final bool favorite;
   final VoidCallback onPressed;
+
+  /// Replaces the categories line, for example a YouTube station's show.
+  final String? caption;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -105,11 +109,12 @@ class ChannelCard extends ConsumerWidget {
                 style: typography.bodyStrong,
               ),
               Text(
-                offline
-                    ? 'Offline right now'
-                    : channel.categories.isEmpty
-                        ? ' '
-                        : channel.categories.map(categoryLabel).join(', '),
+                caption ??
+                    (offline
+                        ? 'Offline right now'
+                        : channel.categories.isEmpty
+                            ? ' '
+                            : channel.categories.map(categoryLabel).join(', ')),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: typography.caption?.copyWith(color: palette.muted),

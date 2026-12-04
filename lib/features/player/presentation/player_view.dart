@@ -39,7 +39,7 @@ class _PlayerViewState extends ConsumerState<PlayerView> {
     _hideTimer?.cancel();
     if (!_controlsVisible) setState(() => _controlsVisible = true);
     _hideTimer = Timer(_hideAfter, () {
-      if (mounted && ref.read(playerProvider).state.playing) {
+      if (mounted && ref.read(playingProvider)) {
         setState(() => _controlsVisible = false);
       }
     });

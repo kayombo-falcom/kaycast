@@ -118,7 +118,8 @@ void main() {
         'fits a ${size.width.toInt()}x${size.height.toInt()} window '
         'after picking a country', (tester) async {
       await pumpHome(tester, size);
-      expect(find.text('Welcome to KayCast'), findsOneWidget);
+      // Before a country is chosen, Home suggests channels from everywhere.
+      expect(find.text('FEATURED'), findsOneWidget);
 
       await chooseTanzania(tester);
       expect(find.text('FEATURED IN TANZANIA'), findsOneWidget);

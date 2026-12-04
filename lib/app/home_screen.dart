@@ -9,6 +9,7 @@ import '../features/player/presentation/watching_view.dart';
 import '../features/player/presentation/widgets/mini_player.dart';
 import '../features/search/presentation/search_view.dart';
 import '../features/settings/presentation/settings_view.dart';
+import '../features/youtube_live/presentation/live_view.dart';
 import 'navigation.dart';
 import 'theme.dart';
 import 'widgets/app_sidebar.dart';
@@ -33,6 +34,7 @@ class HomeScreen extends ConsumerWidget {
         : switch (view) {
             AppView.home => const HomeView(),
             AppView.search => const SearchView(),
+            AppView.live => const LiveView(),
             AppView.favorites => const ChannelCollectionView.favorites(),
             AppView.recent => const ChannelCollectionView.recent(),
             AppView.watching => const WatchingView(),
