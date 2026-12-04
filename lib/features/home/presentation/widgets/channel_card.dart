@@ -19,6 +19,7 @@ class ChannelCard extends ConsumerWidget {
     required this.favorite,
     required this.onPressed,
     this.caption,
+    this.previewUrl,
   });
 
   final Channel channel;
@@ -28,6 +29,9 @@ class ChannelCard extends ConsumerWidget {
 
   /// Replaces the categories line, for example a YouTube station's show.
   final String? caption;
+
+  /// A frame of what's on, filling the tile in place of the logo.
+  final String? previewUrl;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -42,6 +46,20 @@ class ChannelCard extends ConsumerWidget {
       channel.name.isEmpty ? '?' : channel.name.characters.first.toUpperCase(),
       style: typography.title?.copyWith(color: palette.muted),
     );
+    final logoImage = Center(
+      child: logo == null
+          ? letter
+          : Image.network(
+              logo,
+              fit: BoxFit.contain,
+              cacheWidth: logoWidth,
+              errorBuilder: (_, __, ___) => letter,
+            ),
+    );
+    final preview = previewUrl;
+    // Badges overhang the tile's corner around a logo, and sit inside the
+    // corner of a full-bleed preview.
+    final badgeInset = preview == null ? -12.0 : 8.0;
 
     return HoverButton(
       onPressed: onPressed,
@@ -56,7 +74,7 @@ class ChannelCard extends ConsumerWidget {
                 aspectRatio: 16 / 9,
                 child: AnimatedContainer(
                   duration: kAppTransition,
-                  padding: const EdgeInsets.all(20),
+                  padding: EdgeInsets.all(preview == null ? 20 : 0),
                   decoration: BoxDecoration(
                     color: tile,
                     borderRadius: BorderRadius.circular(AppRadius.panel),
@@ -71,19 +89,22 @@ class ChannelCard extends ConsumerWidget {
                     fit: StackFit.expand,
                     clipBehavior: Clip.none,
                     children: [
-                      Center(
-                        child: logo == null
-                            ? letter
-                            : Image.network(
-                                logo,
-                                fit: BoxFit.contain,
-                                cacheWidth: logoWidth,
-                                errorBuilder: (_, __, ___) => letter,
-                              ),
-                      ),
+                      if (preview == null)
+                        logoImage
+                      else
+                        ClipRRect(
+                          borderRadius:
+                              BorderRadius.circular(AppRadius.panel - 2),
+                          child: Image.network(
+                            preview,
+                            fit: BoxFit.cover,
+                            cacheWidth: logoWidth * 2,
+                            errorBuilder: (_, __, ___) => logoImage,
+                          ),
+                        ),
                       Positioned(
-                        top: -12,
-                        left: -12,
+                        top: badgeInset,
+                        left: badgeInset,
                         child: NowPlayingIndicator(
                           channelId: channel.id,
                           badge: true,
@@ -92,8 +113,8 @@ class ChannelCard extends ConsumerWidget {
                       ),
                       if (favorite)
                         Positioned(
-                          top: -12,
-                          right: -12,
+                          top: badgeInset,
+                          right: badgeInset,
                           child: Icon(WindowsIcons.favorite_star_fill,
                               size: 14, color: palette.highlight),
                         ),

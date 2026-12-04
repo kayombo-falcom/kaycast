@@ -38,3 +38,53 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopico
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
+
+[Code]
+// YouTube Live plays in Microsoft Edge WebView2. Windows 11 has it; on
+// older PCs it is downloaded and installed before KayCast. If that fails,
+// setup goes on: only YouTube Live needs it, and the app offers it later.
+const
+  WebView2Id = '{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}';
+  WebView2Url = 'https://go.microsoft.com/fwlink/p/?LinkId=2124703';
+  WebView2Setup = 'MicrosoftEdgeWebview2Setup.exe';
+
+var
+  DownloadPage: TDownloadWizardPage;
+
+function WebView2Installed: Boolean;
+var
+  Version: String;
+begin
+  Result :=
+    (RegQueryStringValue(HKLM, 'SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\' + WebView2Id, 'pv', Version) or
+     RegQueryStringValue(HKCU, 'Software\Microsoft\EdgeUpdate\Clients\' + WebView2Id, 'pv', Version)) and
+    (Version <> '') and (Version <> '0.0.0.0');
+end;
+
+procedure InitializeWizard;
+begin
+  DownloadPage := CreateDownloadPage('Getting Microsoft Edge WebView2',
+    'KayCast uses it to play YouTube Live. This takes a moment.', nil);
+end;
+
+function NextButtonClick(CurPageID: Integer): Boolean;
+var
+  ResultCode: Integer;
+begin
+  Result := True;
+  if (CurPageID <> wpReady) or WebView2Installed then Exit;
+  DownloadPage.Clear;
+  DownloadPage.Add(WebView2Url, WebView2Setup, '');
+  DownloadPage.Show;
+  try
+    try
+      DownloadPage.Download;
+      Exec(ExpandConstant('{tmp}\' + WebView2Setup), '/silent /install', '',
+        SW_HIDE, ewWaitUntilTerminated, ResultCode);
+    except
+      Log('WebView2 not installed: ' + GetExceptionMessage);
+    end;
+  finally
+    DownloadPage.Hide;
+  end;
+end;

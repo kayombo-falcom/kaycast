@@ -122,6 +122,7 @@ class _LiveViewState extends ConsumerState<LiveView> {
                     offline: !stations[i].isLive,
                     favorite: false,
                     caption: liveCaption(stations[i]),
+                    previewUrl: stations[i].previewUrl,
                     onPressed: () => watchChannel(ref, channel),
                   );
                 },
