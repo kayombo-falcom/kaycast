@@ -2,6 +2,7 @@ import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/network/connection.dart';
 import '../../../../shared/widgets/channel_logo.dart';
 import '../../../catalog/presentation/catalog_providers.dart';
 import '../playback_controller.dart';
@@ -35,6 +36,7 @@ class PlaybackOverlay extends ConsumerWidget {
               'Stream ${playback.streamIndex + 1} of ${playback.streamCount}',
         ),
       PlaybackPhase.offline => _Offline(playback: playback),
+      PlaybackPhase.noInternet => const _NoInternet(),
       _ => null,
     };
 
@@ -115,18 +117,7 @@ class _Offline extends ConsumerWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              color: AppColors.warning.withValues(alpha: 0.12),
-              shape: BoxShape.circle,
-              border:
-                  Border.all(color: AppColors.warning.withValues(alpha: 0.4)),
-            ),
-            child: const Icon(FluentIcons.warning,
-                size: 26, color: AppColors.warning),
-          ),
+          const _WarningBadge(FluentIcons.warning),
           const SizedBox(height: 16),
           Text("${channel.name} isn't responding",
               style: typography.subtitle, textAlign: TextAlign.center),
@@ -176,6 +167,62 @@ class _Offline extends ConsumerWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// The internet is down: nothing is wrong with the channel, and it resumes
+/// by itself when the connection is back.
+class _NoInternet extends ConsumerWidget {
+  const _NoInternet();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final typography = FluentTheme.of(context).typography;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 420),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const _WarningBadge(FluentIcons.plug_disconnected),
+          const SizedBox(height: 16),
+          Text("You're offline",
+              style: typography.subtitle, textAlign: TextAlign.center),
+          const SizedBox(height: 6),
+          Text(
+            'The channel will continue when your internet connection is back.',
+            style:
+                typography.body?.copyWith(color: AppPalette.of(context).muted),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 16),
+          Button(
+            onPressed: ref.read(connectionProvider.notifier).check,
+            child: const Text('Try again'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Warning icon in a soft amber circle.
+class _WarningBadge extends StatelessWidget {
+  const _WarningBadge(this.icon);
+
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 64,
+      height: 64,
+      decoration: BoxDecoration(
+        color: AppColors.warning.withValues(alpha: 0.12),
+        shape: BoxShape.circle,
+        border: Border.all(color: AppColors.warning.withValues(alpha: 0.4)),
+      ),
+      child: Icon(icon, size: 26, color: AppColors.warning),
     );
   }
 }

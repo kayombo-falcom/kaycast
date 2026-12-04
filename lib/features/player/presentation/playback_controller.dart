@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:media_kit/media_kit.dart';
 
 import '../../../core/constants/api_constants.dart';
+import '../../../core/network/connection.dart';
 import '../../catalog/domain/entities.dart';
 import '../../catalog/presentation/catalog_providers.dart';
 import '../../library/presentation/library_providers.dart';
@@ -28,6 +29,9 @@ enum PlaybackPhase {
 
   /// Every stream failed.
   offline,
+
+  /// The internet is down, so the channel itself is not to blame.
+  noInternet,
 }
 
 class PlaybackState {
@@ -59,6 +63,7 @@ class PlaybackState {
           'Trying stream ${streamIndex + 1} of $streamCount...',
         PlaybackPhase.buffering => 'Buffering...',
         PlaybackPhase.offline => '${channel?.name} is offline right now.',
+        PlaybackPhase.noInternet => 'No internet connection.',
         _ => null,
       };
 }
@@ -92,6 +97,10 @@ class PlaybackController extends Notifier<PlaybackState> {
       for (final s in subs) {
         s.cancel();
       }
+    });
+    // Resume by itself when the connection comes back.
+    ref.listen<bool>(connectionProvider, (_, online) {
+      if (online && state.phase == PlaybackPhase.noInternet) retry();
     });
     ref.listen<Channel?>(selectedChannelProvider, (previous, next) {
       if (next == null) {
@@ -133,12 +142,28 @@ class PlaybackController extends Notifier<PlaybackState> {
     _startTimer = Timer(ApiConstants.streamStartTimeout, _onStreamFailed);
   }
 
-  void _onStreamFailed() {
+  Future<void> _onStreamFailed() async {
     final channel = state.channel;
-    if (channel == null || _failedIndex == state.streamIndex) return;
-    if (state.phase == PlaybackPhase.offline) return;
-    _failedIndex = state.streamIndex;
-    _play(channel, state.streamIndex + 1);
+    final index = state.streamIndex;
+    if (channel == null || _failedIndex == index) return;
+    if (state.phase == PlaybackPhase.offline ||
+        state.phase == PlaybackPhase.noInternet) {
+      return;
+    }
+    _failedIndex = index;
+    _startTimer?.cancel();
+    if (!await ref.read(connectionProvider.notifier).check()) {
+      await _player.stop();
+      state = PlaybackState(
+          channel: channel,
+          phase: PlaybackPhase.noInternet,
+          streamIndex: index);
+      return;
+    }
+    // Still the same attempt: the user may have switched channel meanwhile.
+    if (state.channel?.id == channel.id && state.streamIndex == index) {
+      _play(channel, index + 1);
+    }
   }
 
   void _onVideoShown() {

@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/database_provider.dart';
+import '../../../core/network/connection.dart';
 import '../../../core/network/dio_client.dart';
 import '../../library/presentation/library_providers.dart';
 import '../data/catalog_local_source.dart';
@@ -46,6 +47,9 @@ class CatalogRefresh extends Notifier<bool> {
       ref.invalidate(channelsProvider);
       ref.invalidate(allChannelsProvider);
       ref.invalidate(lastUpdatedProvider);
+    } catch (_) {
+      ref.read(connectionProvider.notifier).check();
+      rethrow;
     } finally {
       state = false;
     }
