@@ -79,6 +79,12 @@ class LiveStation {
 
   bool get isLive => status == LiveStatus.live;
 
+  /// A frame from the live or upcoming video, which YouTube keeps fresh.
+  String? get previewUrl => videoId == null || status == LiveStatus.offline
+      ? null
+      : 'https://i.ytimg.com/vi/$videoId/'
+          '${isLive ? 'hqdefault_live' : 'hqdefault'}.jpg';
+
   /// Why it can't play now, or null when it can.
   LiveIssue? get issue => !isLive
       ? LiveIssue.notLive

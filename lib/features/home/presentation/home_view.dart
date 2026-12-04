@@ -17,6 +17,7 @@ import '../../catalog/presentation/country_picker_dialog.dart';
 import '../../catalog/presentation/sidebar/country_code_badge.dart';
 import '../../library/presentation/library_providers.dart';
 import '../../search/presentation/search_providers.dart';
+import '../../youtube_live/presentation/live_providers.dart';
 import 'widgets/channel_card.dart';
 import 'widgets/channel_grid_skeleton.dart';
 import 'widgets/home_hero.dart';
@@ -162,6 +163,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                 if (first != null) watchChannel(ref, first);
               },
             ),
+            _LiveOnYouTube(code: code, countryName: countryName),
             const SizedBox(height: 24),
             if (hero != null)
               HomeHero(
@@ -257,6 +259,55 @@ class _HomeViewState extends ConsumerState<HomeView> {
         ] else
           const SliverToBoxAdapter(child: SizedBox(height: 24)),
       ],
+    );
+  }
+}
+
+/// "3 stations in Tanzania are live on YouTube", linking to YouTube Live
+/// filtered to that country. Hidden when none are.
+class _LiveOnYouTube extends ConsumerWidget {
+  const _LiveOnYouTube({required this.code, required this.countryName});
+
+  /// Null when no country is chosen: counts every station.
+  final String? code;
+  final String? countryName;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final live = (ref.watch(liveListProvider).value?.stations ?? const [])
+        .where((s) => s.isLive && (code == null || s.countryCode == code))
+        .length;
+    if (live == 0) return const SizedBox.shrink();
+    final typography = FluentTheme.of(context).typography;
+    final stations = live == 1 ? '1 station' : '$live stations';
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Container(
+            width: 8,
+            height: 8,
+            decoration: const BoxDecoration(
+                color: AppColors.live, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            countryName == null
+                ? '$stations live on YouTube'
+                : '$stations in $countryName live on YouTube',
+            style: typography.caption
+                ?.copyWith(color: AppPalette.of(context).muted),
+          ),
+          HyperlinkButton(
+            onPressed: () {
+              ref.read(liveCountryProvider.notifier).select(code);
+              ref.read(currentViewProvider.notifier).show(AppView.live);
+            },
+            child: const Text('Open YouTube Live'),
+          ),
+        ],
+      ),
     );
   }
 }

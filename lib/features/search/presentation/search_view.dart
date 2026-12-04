@@ -14,6 +14,8 @@ import '../../../shared/widgets/smooth_scroll_controller.dart';
 import '../../catalog/presentation/catalog_providers.dart';
 import '../../catalog/presentation/sidebar/country_code_badge.dart';
 import '../../player/presentation/widgets/now_playing_indicator.dart';
+import '../../youtube_live/domain/live_station.dart';
+import '../../youtube_live/presentation/live_providers.dart';
 import 'search_providers.dart';
 
 /// Search one country or all countries; results grouped by country.
@@ -60,6 +62,8 @@ class _SearchViewState extends ConsumerState<SearchView> {
         .firstOrNull
         ?.name;
     final allChannels = ref.watch(allChannelsProvider).value;
+    final liveStations =
+        ref.watch(liveListProvider).value?.stations ?? const <LiveStation>[];
     final categories = topCategories(allChannels?.values.toList() ?? const []);
     final typography = FluentTheme.of(context).typography;
     final palette = AppPalette.of(context);
@@ -157,7 +161,42 @@ class _SearchViewState extends ConsumerState<SearchView> {
                   );
                 }
                 final query = options.query.trim();
-                if (groups.isEmpty) {
+                // YouTube stations come last, in their own group, so they
+                // are never mixed with the catalogue's channels.
+                final lowerQuery = query.toLowerCase();
+                final liveMatches = [
+                  if (query.isNotEmpty)
+                    for (final s in liveStations)
+                      if ('${s.name} ${s.title ?? ''}'
+                              .toLowerCase()
+                              .contains(lowerQuery) &&
+                          (!options.workingOnly || s.isLive))
+                        s,
+                ];
+                Widget groupHeader(Widget leading, String title, int count,
+                        String action, VoidCallback onAction) =>
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(10, 8, 4, 8),
+                      decoration: BoxDecoration(
+                        border:
+                            Border(bottom: BorderSide(color: palette.border)),
+                      ),
+                      child: Row(
+                        children: [
+                          leading,
+                          const SizedBox(width: 10),
+                          Text(title, style: typography.bodyStrong),
+                          const SizedBox(width: 8),
+                          Text('$count',
+                              style: typography.caption
+                                  ?.copyWith(color: palette.muted)),
+                          const Spacer(),
+                          HyperlinkButton(
+                              onPressed: onAction, child: Text(action)),
+                        ],
+                      ),
+                    );
+                if (groups.isEmpty && liveMatches.isEmpty) {
                   final narrowed = !options.allCountries && homeName != null;
                   final filtered =
                       options.category != null || options.workingOnly;
@@ -193,44 +232,29 @@ class _SearchViewState extends ConsumerState<SearchView> {
                   // Room for the scrollbar.
                   padding: const EdgeInsets.only(right: 16, bottom: 24),
                   children: [
-                    Text(
-                      '$count ${count == 1 ? 'channel' : 'channels'} in '
-                      '${groups.length} '
-                      '${groups.length == 1 ? 'country' : 'countries'}',
-                      style: typography.bodyStrong,
-                    ),
-                    const SizedBox(height: 12),
+                    if (groups.isNotEmpty) ...[
+                      Text(
+                        '$count ${count == 1 ? 'channel' : 'channels'} in '
+                        '${groups.length} '
+                        '${groups.length == 1 ? 'country' : 'countries'}',
+                        style: typography.bodyStrong,
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                     for (final group in shown) ...[
-                      Container(
-                        padding: const EdgeInsets.fromLTRB(10, 8, 4, 8),
-                        decoration: BoxDecoration(
-                          border:
-                              Border(bottom: BorderSide(color: palette.border)),
-                        ),
-                        child: Row(
-                          children: [
-                            CountryCodeBadge(group.country.code),
-                            const SizedBox(width: 10),
-                            Text(group.country.name,
-                                style: typography.bodyStrong),
-                            const SizedBox(width: 8),
-                            Text('${group.channels.length}',
-                                style: typography.caption
-                                    ?.copyWith(color: palette.muted)),
-                            const Spacer(),
-                            HyperlinkButton(
-                              onPressed: () {
-                                ref
-                                    .read(selectedCountryProvider.notifier)
-                                    .select(group.country.code);
-                                ref
-                                    .read(currentViewProvider.notifier)
-                                    .show(AppView.home);
-                              },
-                              child: const Text('Open country'),
-                            ),
-                          ],
-                        ),
+                      groupHeader(
+                        CountryCodeBadge(group.country.code),
+                        group.country.name,
+                        group.channels.length,
+                        'Open country',
+                        () {
+                          ref
+                              .read(selectedCountryProvider.notifier)
+                              .select(group.country.code);
+                          ref
+                              .read(currentViewProvider.notifier)
+                              .show(AppView.home);
+                        },
                       ),
                       for (final c in group.channels.take(_perGroup))
                         SizedBox(
@@ -277,6 +301,36 @@ class _SearchViewState extends ConsumerState<SearchView> {
                           ),
                         ),
                       ),
+                    if (liveMatches.isNotEmpty) ...[
+                      if (groups.isNotEmpty) const SizedBox(height: 16),
+                      groupHeader(
+                        Icon(WindowsIcons.streaming,
+                            size: 16, color: palette.muted),
+                        'YouTube Live',
+                        liveMatches.length,
+                        'Open YouTube Live',
+                        () => ref
+                            .read(currentViewProvider.notifier)
+                            .show(AppView.live),
+                      ),
+                      for (final s in liveMatches)
+                        SizedBox(
+                          height: 56,
+                          child: Opacity(
+                            opacity: s.isLive ? 1 : 0.55,
+                            child: SelectableRow(
+                              leading:
+                                  ChannelLogo(name: s.name, url: s.logoUrl),
+                              title: s.name,
+                              subtitle: liveCaption(s),
+                              selected: false,
+                              trailing: NowPlayingIndicator(
+                                  channelId: s.toChannel().id),
+                              onPressed: () => watchChannel(ref, s.toChannel()),
+                            ),
+                          ),
+                        ),
+                    ],
                   ],
                 );
               },
