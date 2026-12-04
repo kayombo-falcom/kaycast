@@ -31,13 +31,12 @@ class ChannelCard extends ConsumerWidget {
     final typography = FluentTheme.of(context).typography;
     final logo = channel.logoUrl;
     final logoWidth = (200 * MediaQuery.devicePixelRatioOf(context)).round();
-    final tile =
-        ref.watch(logoTileColorProvider((url: logo, width: logoWidth))).value;
+    final tile = logoTileColor(context, ref, logo, logoWidth);
     final playing =
         ref.watch(playbackProvider.select((p) => p.channel?.id == channel.id));
     final letter = Text(
       channel.name.isEmpty ? '?' : channel.name.characters.first.toUpperCase(),
-      style: typography.title?.copyWith(color: AppColors.accent),
+      style: typography.title?.copyWith(color: palette.muted),
     );
 
     return HoverButton(
@@ -55,7 +54,7 @@ class ChannelCard extends ConsumerWidget {
                   duration: kAppTransition,
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: tile ?? AppColors.surface,
+                    color: tile,
                     borderRadius: BorderRadius.circular(AppRadius.panel),
                     border: Border.all(
                       width: 2,

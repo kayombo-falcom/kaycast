@@ -65,10 +65,14 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
     final updated = ref.watch(lastUpdatedProvider).value;
     final watched = ref.watch(historyProvider).value?.length ?? 0;
     final favorites = ref.watch(favoritesProvider).value?.length ?? 0;
+    final draft = ref.watch(feedbackDraftProvider);
+    final hasDraft =
+        draft.message.trim().isNotEmpty || draft.email.trim().isNotEmpty;
 
-    return ListView(
+    final settings = ListView(
       controller: _scroll,
-      padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+      // Room under the last row for the feedback draft.
+      padding: EdgeInsets.fromLTRB(24, 20, 24, hasDraft ? 96 : 24),
       children: [
         Text('Settings', style: typography.title),
         const SizedBox(height: 20),
@@ -170,6 +174,25 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
         ]),
       ],
     );
+
+    return Stack(
+      children: [
+        Positioned.fill(child: settings),
+        Positioned(
+          left: 24,
+          bottom: 16,
+          child: AnimatedSwitcher(
+            duration: kAppTransition,
+            child: hasDraft
+                ? _FeedbackDraftBar(
+                    message: draft.message,
+                    onPressed: () => showFeedbackDialog(context),
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ),
+      ],
+    );
   }
 
   static String _date(DateTime time) {
@@ -263,6 +286,70 @@ class _Row extends StatelessWidget {
                   action,
                 ],
               ),
+      ),
+    );
+  }
+}
+
+/// The feedback message put aside, docked at the bottom of the page.
+/// Opens the message again where it was left.
+class _FeedbackDraftBar extends StatelessWidget {
+  const _FeedbackDraftBar({required this.message, required this.onPressed});
+
+  final String message;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final typography = FluentTheme.of(context).typography;
+    final palette = AppPalette.of(context);
+    final preview = message.trim().split('\n').first;
+    return HoverButton(
+      onPressed: onPressed,
+      semanticLabel: 'Continue your feedback message',
+      builder: (context, states) => FocusBorder(
+        focused: states.contains(WidgetState.focused),
+        child: AnimatedContainer(
+          duration: kAppTransition,
+          width: 300,
+          padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+          decoration: BoxDecoration(
+            color: states.contains(WidgetState.hovered)
+                ? palette.hover
+                : palette.surface,
+            borderRadius: BorderRadius.circular(AppRadius.panel),
+            border: Border.all(color: palette.border),
+            boxShadow: const [
+              BoxShadow(
+                  color: Color(0x33000000),
+                  blurRadius: 24,
+                  offset: Offset(0, 8)),
+            ],
+          ),
+          child: Row(
+            children: [
+              Icon(FluentIcons.edit, size: 16, color: palette.highlight),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Feedback draft', style: typography.bodyStrong),
+                    Text(
+                      preview.isEmpty ? 'No message yet' : preview,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: typography.caption?.copyWith(color: palette.muted),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(FluentIcons.chevron_up, size: 12, color: palette.muted),
+            ],
+          ),
+        ),
       ),
     );
   }

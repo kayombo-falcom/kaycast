@@ -41,10 +41,9 @@ class HomeHero extends ConsumerWidget {
     final playing =
         ref.watch(playbackProvider.select((p) => p.channel?.id)) == channel.id;
     void watch() => watchChannel(ref, channel);
-    final tile = ref
-        .watch(logoTileColorProvider(
-            (url: channel.logoUrl, width: _Logo.width(context))))
-        .value;
+    final tile =
+        logoTileColor(context, ref, channel.logoUrl, _Logo.width(context));
+    final dark = FluentTheme.of(context).brightness == Brightness.dark;
 
     final thumbnail = HoverButton(
       onPressed: watch,
@@ -55,7 +54,7 @@ class HomeHero extends ConsumerWidget {
           child: AnimatedContainer(
             duration: kAppTransition,
             decoration: BoxDecoration(
-              color: tile ?? AppColors.surface,
+              color: tile,
               borderRadius: BorderRadius.circular(AppRadius.panel),
               border: Border.all(
                 width: 2,
@@ -149,7 +148,7 @@ class HomeHero extends ConsumerWidget {
               height: 56,
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: tile ?? AppColors.surface,
+                color: tile,
                 borderRadius: BorderRadius.circular(AppRadius.panel),
                 border: Border.all(color: palette.border),
               ),
@@ -226,7 +225,21 @@ class HomeHero extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: palette.surface.withValues(alpha: 0.45),
+        // Navy into logo blue in dark mode; white into a light wash of logo
+        // blue in light mode.
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: dark
+              ? [
+                  AppColors.primary,
+                  Color.lerp(AppColors.primary, AppColors.brand, 0.55)!,
+                ]
+              : [
+                  palette.surface,
+                  Color.lerp(palette.surface, AppColors.brand, 0.14)!,
+                ],
+        ),
         borderRadius: BorderRadius.circular(AppRadius.large),
         border: Border.all(color: palette.border),
       ),
@@ -269,7 +282,7 @@ class _Logo extends StatelessWidget {
         style: TextStyle(
           fontSize: fallbackSize,
           fontWeight: FontWeight.w800,
-          color: AppColors.accent,
+          color: AppPalette.of(context).muted,
         ),
       ),
     );

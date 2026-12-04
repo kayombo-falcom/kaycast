@@ -15,14 +15,25 @@ class TopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = FluentTheme.of(context);
     final palette = AppPalette.of(context);
+    final light = theme.brightness == Brightness.light;
+    Color tint(Color brand) =>
+        Color.alphaBlend(brand.withValues(alpha: 0.20), palette.background);
     return Container(
       height: height,
       decoration: BoxDecoration(
+        // A light wash of the logo's blues in light mode.
+        color: light ? null : palette.background,
+        gradient: light
+            ? LinearGradient(colors: [
+                tint(AppColors.brand),
+                tint(AppColors.brandLight),
+              ])
+            : null,
         border: Border(bottom: BorderSide(color: palette.border)),
       ),
       child: WindowCaption(
         brightness: theme.brightness,
-        backgroundColor: palette.background,
+        backgroundColor: Colors.transparent,
         title: Row(
           children: [
             const AppLogo(size: 18),
