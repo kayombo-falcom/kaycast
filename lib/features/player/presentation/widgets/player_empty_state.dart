@@ -11,7 +11,7 @@ class PlayerEmptyState extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return EmptyState(
-      icon: FluentIcons.t_v_monitor,
+      icon: WindowsIcons.t_v_monitor,
       title: 'Nothing playing',
       message: 'Pick a channel and it starts here.',
       actionLabel: 'Browse channels',

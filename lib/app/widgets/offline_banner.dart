@@ -30,7 +30,7 @@ class OfflineBanner extends ConsumerWidget {
               ),
               child: Row(
                 children: [
-                  const Icon(FluentIcons.plug_disconnected,
+                  const Icon(WindowsIcons.network_offline,
                       size: 16, color: AppColors.warning),
                   const SizedBox(width: 12),
                   Expanded(

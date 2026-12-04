@@ -121,7 +121,7 @@ class _PickerState extends ConsumerState<_Picker> {
           SizedBox(
             height: 44,
             child: SelectableRow(
-              leading: Icon(FluentIcons.globe, size: 16, color: palette.muted),
+              leading: Icon(WindowsIcons.globe, size: 16, color: palette.muted),
               title: 'Worldwide',
               subtitle: 'Suggested channels from every country',
               selected: selected == null,
@@ -189,8 +189,8 @@ class _PickerState extends ConsumerState<_Picker> {
                           child: IconButton(
                             icon: Icon(
                               isPinned
-                                  ? FluentIcons.pinned_fill
-                                  : FluentIcons.pinned,
+                                  ? WindowsIcons.pinned_fill
+                                  : WindowsIcons.pinned,
                               size: 14,
                               color:
                                   isPinned ? palette.highlight : palette.muted,

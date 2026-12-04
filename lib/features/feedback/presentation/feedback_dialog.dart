@@ -104,7 +104,7 @@ class _FeedbackDialogState extends ConsumerState<_FeedbackDialog> {
         constraints: const BoxConstraints(maxWidth: 360),
         content: Row(
           children: [
-            Icon(FluentIcons.completed_solid,
+            Icon(WindowsIcons.completed_solid,
                 size: 24, color: palette.highlight),
             const SizedBox(width: 12),
             Expanded(
@@ -136,7 +136,7 @@ class _FeedbackDialogState extends ConsumerState<_FeedbackDialog> {
           Tooltip(
             message: 'Put aside, your message is kept',
             child: IconButton(
-              icon: Icon(FluentIcons.chrome_minimize,
+              icon: Icon(WindowsIcons.chrome_minimize,
                   size: 12, color: palette.muted),
               onPressed: close,
             ),

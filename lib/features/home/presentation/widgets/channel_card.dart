@@ -90,7 +90,7 @@ class ChannelCard extends ConsumerWidget {
                         Positioned(
                           top: -12,
                           right: -12,
-                          child: Icon(FluentIcons.favorite_star_fill,
+                          child: Icon(WindowsIcons.favorite_star_fill,
                               size: 14, color: palette.highlight),
                         ),
                     ],

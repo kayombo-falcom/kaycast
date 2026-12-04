@@ -74,9 +74,7 @@ class _ChannelCollectionViewState extends ConsumerState<ChannelCollectionView> {
                   message: tiles ? 'Show as list' : 'Show as tiles',
                   child: IconButton(
                     icon: Icon(
-                        tiles
-                            ? FluentIcons.view_list
-                            : FluentIcons.grid_view_medium,
+                        tiles ? WindowsIcons.list : WindowsIcons.grid_view,
                         size: 16,
                         color: palette.muted),
                     onPressed: () =>
@@ -92,7 +90,7 @@ class _ChannelCollectionViewState extends ConsumerState<ChannelCollectionView> {
                 : shown.isEmpty
                     ? widget.favorites
                         ? EmptyState(
-                            icon: FluentIcons.favorite_star,
+                            icon: WindowsIcons.favorite_star,
                             title: 'No favorites yet',
                             message: 'Press the star while watching a '
                                 'channel. Your favorites stay here, one '
@@ -101,7 +99,7 @@ class _ChannelCollectionViewState extends ConsumerState<ChannelCollectionView> {
                             onAction: browse,
                           )
                         : EmptyState(
-                            icon: FluentIcons.history,
+                            icon: WindowsIcons.history,
                             title: 'Nothing watched yet',
                             message: 'The channels you watch show up here, '
                                 'newest first, so you can jump back in.',

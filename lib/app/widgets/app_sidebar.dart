@@ -52,13 +52,13 @@ class AppSidebar extends ConsumerWidget {
           child: ListView(
             padding: const EdgeInsets.all(8),
             children: [
-              item(AppView.home, FluentIcons.home, 'Home'),
-              item(AppView.search, FluentIcons.search, 'Search'),
-              item(AppView.favorites, FluentIcons.favorite_star,
+              item(AppView.home, WindowsIcons.home, 'Home'),
+              item(AppView.search, WindowsIcons.search, 'Search'),
+              item(AppView.favorites, WindowsIcons.favorite_star,
                   favorites == 0 ? 'Favorites' : 'Favorites ($favorites)'),
-              item(AppView.recent, FluentIcons.history, 'Recently watched'),
+              item(AppView.recent, WindowsIcons.history, 'Recently watched'),
               if (playing != null)
-                item(AppView.watching, FluentIcons.play, 'Now watching',
+                item(AppView.watching, WindowsIcons.play, 'Now watching',
                     subtitle: playing.name),
               Padding(
                 padding: const EdgeInsets.fromLTRB(10, 20, 10, 6),
@@ -85,7 +85,7 @@ class AppSidebar extends ConsumerWidget {
                 height: 44,
                 child: SelectableRow(
                   leading:
-                      Icon(FluentIcons.globe, size: 16, color: palette.muted),
+                      Icon(WindowsIcons.globe, size: 16, color: palette.muted),
                   title: 'All countries',
                   selected: false,
                   onPressed: () => showCountryPicker(context),
@@ -102,8 +102,8 @@ class AppSidebar extends ConsumerWidget {
           child: Row(
             children: [
               Expanded(
-                  child:
-                      item(AppView.settings, FluentIcons.settings, 'Settings')),
+                  child: item(
+                      AppView.settings, WindowsIcons.settings, 'Settings')),
               const ThemeToggle(),
             ],
           ),

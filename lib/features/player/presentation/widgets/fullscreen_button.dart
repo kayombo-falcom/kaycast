@@ -13,7 +13,7 @@ class FullscreenButton extends ConsumerWidget {
       message: fullscreen ? 'Exit full screen (Esc)' : 'Full screen (F)',
       child: IconButton(
         icon: Icon(
-          fullscreen ? FluentIcons.back_to_window : FluentIcons.full_screen,
+          fullscreen ? WindowsIcons.back_to_window : WindowsIcons.full_screen,
           size: 16,
         ),
         onPressed: ref.read(fullscreenProvider.notifier).toggle,

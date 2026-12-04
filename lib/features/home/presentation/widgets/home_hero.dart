@@ -114,7 +114,7 @@ class HomeHero extends ConsumerWidget {
                           color: palette.highlight.withValues(alpha: 0.9),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(FluentIcons.play_solid,
+                        child: const Icon(WindowsIcons.play_solid,
                             size: 24, color: AppColors.white),
                       ),
                     ),
@@ -189,7 +189,7 @@ class HomeHero extends ConsumerWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(FluentIcons.play_solid, size: 14),
+                    const Icon(WindowsIcons.play_solid, size: 14),
                     const SizedBox(width: 10),
                     Text(playing ? 'Open player' : 'Watch live'),
                   ],
@@ -206,8 +206,8 @@ class HomeHero extends ConsumerWidget {
                   children: [
                     Icon(
                       favorite
-                          ? FluentIcons.favorite_star_fill
-                          : FluentIcons.favorite_star,
+                          ? WindowsIcons.favorite_star_fill
+                          : WindowsIcons.favorite_star,
                       size: 14,
                       color: favorite ? palette.highlight : null,
                     ),

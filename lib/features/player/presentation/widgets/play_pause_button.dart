@@ -17,8 +17,8 @@ class PlayPauseButton extends ConsumerWidget {
         return Tooltip(
           message: playing ? 'Pause (Space)' : 'Play (Space)',
           child: IconButton(
-            icon:
-                Icon(playing ? FluentIcons.pause : FluentIcons.play, size: 18),
+            icon: Icon(playing ? WindowsIcons.pause : WindowsIcons.play,
+                size: 18),
             onPressed: ref.read(playbackProvider.notifier).playOrPause,
           ),
         );

@@ -37,7 +37,7 @@ class RefreshButton extends ConsumerWidget {
                 dimension: 16,
                 child: ProgressRing(strokeWidth: 2),
               )
-            : Icon(FluentIcons.refresh,
+            : Icon(WindowsIcons.refresh,
                 size: 16, color: AppPalette.of(context).muted),
         onPressed: refreshing ? null : () => _refresh(context, ref),
       ),

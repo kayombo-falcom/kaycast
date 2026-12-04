@@ -29,6 +29,21 @@ class HomeView extends ConsumerStatefulWidget {
   ConsumerState<HomeView> createState() => _HomeViewState();
 }
 
+/// The category chosen on Home. Kept while watching a channel; cleared when
+/// the country changes, since each country has its own categories.
+class _HomeCategory extends Notifier<String?> {
+  @override
+  String? build() {
+    ref.watch(selectedCountryProvider);
+    return null;
+  }
+
+  void select(String? category) => state = category;
+}
+
+final _homeCategoryProvider =
+    NotifierProvider<_HomeCategory, String?>(_HomeCategory.new);
+
 class _HomeViewState extends ConsumerState<HomeView> {
   /// Channels in the "News from around the world" row.
   static const int _worldNews = 10;
@@ -39,7 +54,6 @@ class _HomeViewState extends ConsumerState<HomeView> {
   static const int _perCountry = 3;
 
   final _scroll = SmoothScrollController();
-  String? _category;
 
   @override
   void dispose() {
@@ -91,12 +105,13 @@ class _HomeViewState extends ConsumerState<HomeView> {
     final offline = ref.watch(offlineChannelsProvider).value ?? const {};
     final favorites = ref.watch(favoritesProvider).value ?? const [];
     final query = ref.watch(searchQueryProvider).trim();
+    final selectedCategory = ref.watch(_homeCategoryProvider);
 
     final all = channels.value ?? const <Channel>[];
     final categories = topCategories(all);
-    var shown = _category == null
+    var shown = selectedCategory == null
         ? all
-        : all.where((c) => c.categories.contains(_category)).toList();
+        : all.where((c) => c.categories.contains(selectedCategory)).toList();
     if (code == null) {
       final lower = query.toLowerCase();
       shown = query.isEmpty
@@ -113,7 +128,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
     // Hidden while searching, so matches sit right under the search box.
     final hero = query.isEmpty ? last ?? featured : null;
 
-    final worldNews = code != null && query.isEmpty && _category == null
+    final worldNews = code != null && query.isEmpty && selectedCategory == null
         ? (allChannels?.values ?? const <Channel>[])
             .where((c) =>
                 c.countryCode != code &&
@@ -191,8 +206,10 @@ class _HomeViewState extends ConsumerState<HomeView> {
                 for (final category in [null, ...categories])
                   FilterChip(
                     label: category == null ? 'All' : categoryLabel(category),
-                    selected: _category == category,
-                    onPressed: () => setState(() => _category = category),
+                    selected: selectedCategory == category,
+                    onPressed: () => ref
+                        .read(_homeCategoryProvider.notifier)
+                        .select(category),
                   ),
               ]),
             ],
@@ -223,7 +240,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
               ? SliverFillRemaining(
                   hasScrollBody: false,
                   child: EmptyState(
-                    icon: FluentIcons.search,
+                    icon: WindowsIcons.search,
                     title: query.isEmpty
                         ? 'No channels here'
                         : 'No channels match "$query"',
@@ -330,7 +347,7 @@ class _TopRow extends ConsumerWidget {
                   Text(countryName ?? 'Choose a country',
                       style: typography.bodyStrong),
                   const SizedBox(width: 8),
-                  Icon(FluentIcons.chevron_down,
+                  Icon(WindowsIcons.chevron_down,
                       size: 10, color: palette.muted),
                 ],
               ),
@@ -341,8 +358,10 @@ class _TopRow extends ConsumerWidget {
           Tooltip(
             message: pinned ? 'Unpin from the sidebar' : 'Pin to the sidebar',
             child: IconButton(
-              icon: Icon(pinned ? FluentIcons.pinned_fill : FluentIcons.pinned,
-                  size: 16, color: pinned ? palette.highlight : palette.muted),
+              icon: Icon(
+                  pinned ? WindowsIcons.pinned_fill : WindowsIcons.pinned,
+                  size: 16,
+                  color: pinned ? palette.highlight : palette.muted),
               onPressed: () =>
                   ref.read(pinnedCountriesProvider.notifier).toggle(code),
             ),

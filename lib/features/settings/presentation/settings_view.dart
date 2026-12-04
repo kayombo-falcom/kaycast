@@ -328,7 +328,7 @@ class _FeedbackDraftBar extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(FluentIcons.edit, size: 16, color: palette.highlight),
+              Icon(WindowsIcons.edit, size: 16, color: palette.highlight),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -346,7 +346,7 @@ class _FeedbackDraftBar extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Icon(FluentIcons.chevron_up, size: 12, color: palette.muted),
+              Icon(WindowsIcons.chevron_up, size: 12, color: palette.muted),
             ],
           ),
         ),

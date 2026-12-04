@@ -117,7 +117,7 @@ class _Offline extends ConsumerWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const _WarningBadge(FluentIcons.warning),
+          const _WarningBadge(WindowsIcons.warning),
           const SizedBox(height: 16),
           Text("${channel.name} isn't responding",
               style: typography.subtitle, textAlign: TextAlign.center),
@@ -184,7 +184,7 @@ class _NoInternet extends ConsumerWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const _WarningBadge(FluentIcons.plug_disconnected),
+          const _WarningBadge(WindowsIcons.network_offline),
           const SizedBox(height: 16),
           Text("You're offline",
               style: typography.subtitle, textAlign: TextAlign.center),

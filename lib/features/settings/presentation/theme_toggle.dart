@@ -27,7 +27,7 @@ class ThemeToggle extends ConsumerWidget {
                     : palette.surface.withValues(alpha: 0)),
           ),
           icon: Icon(
-            isDark ? FluentIcons.sunny : FluentIcons.clear_night,
+            isDark ? WindowsIcons.brightness : WindowsIcons.quiet_hours,
             size: 16,
             color: palette.muted,
           ),

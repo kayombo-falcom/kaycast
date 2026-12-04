@@ -47,7 +47,7 @@ class WatchingView extends ConsumerWidget {
                     Tooltip(
                       message: 'Back',
                       child: IconButton(
-                        icon: const Icon(FluentIcons.back, size: 16),
+                        icon: const Icon(WindowsIcons.back, size: 16),
                         onPressed: ref.read(currentViewProvider.notifier).back,
                       ),
                     ),
@@ -75,8 +75,8 @@ class WatchingView extends ConsumerWidget {
                         child: IconButton(
                           icon: Icon(
                             favorite
-                                ? FluentIcons.favorite_star_fill
-                                : FluentIcons.favorite_star,
+                                ? WindowsIcons.favorite_star_fill
+                                : WindowsIcons.favorite_star,
                             size: 18,
                             color: favorite ? palette.highlight : palette.muted,
                           ),
