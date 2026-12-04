@@ -9,6 +9,7 @@ import '../features/player/presentation/player_providers.dart';
 import '../features/player/presentation/watching_view.dart';
 import '../features/player/presentation/widgets/mini_player.dart';
 import '../features/search/presentation/search_view.dart';
+import '../features/settings/presentation/settings_view.dart';
 import 'navigation.dart';
 import 'theme.dart';
 import 'widgets/app_sidebar.dart';
@@ -35,6 +36,7 @@ class HomeScreen extends ConsumerWidget {
             AppView.favorites => const ChannelCollectionView.favorites(),
             AppView.recent => const ChannelCollectionView.recent(),
             AppView.watching => const WatchingView(),
+            AppView.settings => const SettingsView(),
           };
 
     return CallbackShortcuts(

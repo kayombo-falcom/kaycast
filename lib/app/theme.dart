@@ -143,6 +143,20 @@ class AppTheme {
     ),
   );
 
+  /// Segoe UI for text; Montserrat, the logo's font, for headings.
+  static Typography _typography(Brightness brightness, AppPalette palette) {
+    final base =
+        Typography.fromBrightness(brightness: brightness, color: palette.text);
+    TextStyle? heading(TextStyle? style) =>
+        style?.copyWith(fontFamily: 'Montserrat', fontWeight: FontWeight.w800);
+    return base.merge(Typography.raw(
+      display: heading(base.display),
+      titleLarge: heading(base.titleLarge),
+      title: heading(base.title),
+      subtitle: heading(base.subtitle)?.copyWith(fontWeight: FontWeight.w700),
+    ));
+  }
+
   static FluentThemeData _build(
     Brightness brightness,
     AppPalette palette, {
@@ -166,8 +180,7 @@ class AppTheme {
       micaBackgroundColor: palette.background,
       cardColor: palette.surface,
       menuColor: palette.surface,
-      typography: Typography.fromBrightness(
-          brightness: brightness, color: palette.text),
+      typography: _typography(brightness, palette),
       resources: resources,
       buttonTheme: ButtonThemeData(
         defaultButtonStyle: ButtonStyle(

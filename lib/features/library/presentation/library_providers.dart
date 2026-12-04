@@ -37,6 +37,11 @@ class History extends AsyncNotifier<List<String>> {
     ].take(LibraryStore.historyLimit).toList());
     await ref.read(libraryStoreProvider).addToHistory(channelId);
   }
+
+  Future<void> clear() async {
+    state = const AsyncData([]);
+    await ref.read(libraryStoreProvider).clearHistory();
+  }
 }
 
 final historyProvider =

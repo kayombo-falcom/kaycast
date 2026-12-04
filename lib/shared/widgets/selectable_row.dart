@@ -2,7 +2,7 @@ import 'package:fluent_ui/fluent_ui.dart';
 
 import '../../app/theme.dart';
 
-/// A list row with a soft hover and a filled selected state.
+/// A list row with a soft hover and a brand-tinted selected state.
 class SelectableRow extends StatelessWidget {
   const SelectableRow({
     super.key,
@@ -34,7 +34,7 @@ class SelectableRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
             color: selected
-                ? palette.surface
+                ? palette.highlight.withValues(alpha: 0.14)
                 : states.contains(WidgetState.hovered)
                     ? palette.surface.withValues(alpha: 0.5)
                     : palette.surface.withValues(alpha: 0),

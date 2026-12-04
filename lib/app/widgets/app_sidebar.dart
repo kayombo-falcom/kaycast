@@ -4,10 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../features/catalog/presentation/catalog_providers.dart';
 import '../../features/catalog/presentation/country_picker_dialog.dart';
 import '../../features/catalog/presentation/sidebar/country_code_badge.dart';
-import '../../features/catalog/presentation/sidebar/refresh_button.dart';
 import '../../features/library/presentation/library_providers.dart';
-import '../../features/feedback/presentation/feedback_dialog.dart';
-import '../../features/settings/presentation/about_dialog.dart';
 import '../../features/settings/presentation/theme_toggle.dart';
 import '../../shared/widgets/selectable_row.dart';
 import '../navigation.dart';
@@ -36,7 +33,7 @@ class AppSidebar extends ConsumerWidget {
     Widget item(AppView target, IconData icon, String title,
             {String? subtitle}) =>
         SizedBox(
-          height: subtitle == null ? 40 : 52,
+          height: subtitle == null ? 44 : 52,
           child: SelectableRow(
             leading: Icon(icon,
                 size: 16,
@@ -65,12 +62,15 @@ class AppSidebar extends ConsumerWidget {
                     subtitle: playing.name),
               Padding(
                 padding: const EdgeInsets.fromLTRB(10, 20, 10, 6),
-                child: Text('Countries',
-                    style: typography.caption?.copyWith(color: palette.muted)),
+                child: Text('COUNTRIES',
+                    style: typography.caption?.copyWith(
+                        color: palette.muted,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 1.1)),
               ),
               for (final code in pinned)
                 SizedBox(
-                  height: 40,
+                  height: 44,
                   child: SelectableRow(
                     leading: CountryCodeBadge(code),
                     title: names[code] ?? code,
@@ -82,7 +82,7 @@ class AppSidebar extends ConsumerWidget {
                   ),
                 ),
               SizedBox(
-                height: 40,
+                height: 44,
                 child: SelectableRow(
                   leading:
                       Icon(FluentIcons.globe, size: 16, color: palette.muted),
@@ -95,31 +95,16 @@ class AppSidebar extends ConsumerWidget {
           ),
         ),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          padding: const EdgeInsets.fromLTRB(8, 8, 12, 8),
           decoration: BoxDecoration(
             border: Border(top: BorderSide(color: palette.border)),
           ),
           child: Row(
             children: [
-              const RefreshButton(),
-              const SizedBox(width: 4),
+              Expanded(
+                  child:
+                      item(AppView.settings, FluentIcons.settings, 'Settings')),
               const ThemeToggle(),
-              const Spacer(),
-              Tooltip(
-                message: 'Send feedback',
-                child: IconButton(
-                  icon: Icon(FluentIcons.feedback,
-                      size: 16, color: palette.muted),
-                  onPressed: () => showFeedbackDialog(context),
-                ),
-              ),
-              Tooltip(
-                message: 'About KayCast',
-                child: IconButton(
-                  icon: Icon(FluentIcons.info, size: 16, color: palette.muted),
-                  onPressed: () => showAboutKayCast(context),
-                ),
-              ),
             ],
           ),
         ),

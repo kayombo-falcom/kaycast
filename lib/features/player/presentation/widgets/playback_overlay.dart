@@ -115,9 +115,20 @@ class _Offline extends ConsumerWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(FluentIcons.warning, size: 32, color: AppColors.warning),
-          const SizedBox(height: 12),
-          Text('${channel.name} is offline right now',
+          Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              color: AppColors.warning.withValues(alpha: 0.12),
+              shape: BoxShape.circle,
+              border:
+                  Border.all(color: AppColors.warning.withValues(alpha: 0.4)),
+            ),
+            child: const Icon(FluentIcons.warning,
+                size: 26, color: AppColors.warning),
+          ),
+          const SizedBox(height: 16),
+          Text("${channel.name} isn't responding",
               style: typography.subtitle, textAlign: TextAlign.center),
           const SizedBox(height: 6),
           Text(
@@ -138,7 +149,7 @@ class _Offline extends ConsumerWidget {
                 FilledButton(
                   onPressed: () =>
                       ref.read(selectedChannelProvider.notifier).select(next),
-                  child: Text('Watch ${next.name}'),
+                  child: Text('Watch ${next.name} instead'),
                 ),
               Button(
                   onPressed: controller.retry, child: const Text('Try again')),
@@ -146,12 +157,13 @@ class _Offline extends ConsumerWidget {
           ),
           if (next != null) ...[
             const SizedBox(height: 12),
-            Row(
-              mainAxisSize: MainAxisSize.min,
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(
-                  'Moving to ${next.name} in '
-                  '${PlaybackController.autoNextDelay.inSeconds} seconds',
+                  'Switching to ${next.name} in '
+                  '${PlaybackController.autoNextDelay.inSeconds} s',
                   style: typography.caption
                       ?.copyWith(color: AppPalette.of(context).muted),
                 ),

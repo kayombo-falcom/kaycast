@@ -4,7 +4,7 @@ import '../features/catalog/domain/entities.dart';
 import '../features/catalog/presentation/catalog_providers.dart';
 
 /// The screens of the app shell.
-enum AppView { home, search, favorites, recent, watching }
+enum AppView { home, search, favorites, recent, watching, settings }
 
 /// Which screen the shell shows. Remembers the screen before Watching, so
 /// Back returns there.

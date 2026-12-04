@@ -7,6 +7,7 @@ import '../../app/theme.dart';
 import '../../shared/widgets/app_logo.dart';
 import '../catalog/presentation/catalog_providers.dart';
 import '../catalog/presentation/country_picker_dialog.dart';
+import '../catalog/presentation/sidebar/country_code_badge.dart';
 
 /// First run: suggests the country from the Windows region, or opens the
 /// country picker.
@@ -44,14 +45,48 @@ class WelcomeView extends ConsumerWidget {
               ),
               const SizedBox(height: 24),
               if (suggested != null) ...[
-                FilledButton(
+                HoverButton(
                   onPressed: () => ref
                       .read(selectedCountryProvider.notifier)
                       .select(suggested.code),
-                  child: Text('Start with ${suggested.name}'),
+                  builder: (context, states) => FocusBorder(
+                    focused: states.contains(WidgetState.focused),
+                    child: AnimatedContainer(
+                      duration: kAppTransition,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: palette.highlight.withValues(
+                            alpha: states.contains(WidgetState.hovered)
+                                ? 0.2
+                                : 0.12),
+                        borderRadius: BorderRadius.circular(AppRadius.panel),
+                        border: Border.all(color: palette.highlight),
+                      ),
+                      child: Row(
+                        children: [
+                          CountryCodeBadge(suggested.code),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('Start with ${suggested.name}',
+                                    style: typography.bodyStrong),
+                                Text('Suggested from your Windows region',
+                                    style: typography.caption
+                                        ?.copyWith(color: palette.muted)),
+                              ],
+                            ),
+                          ),
+                          Icon(FluentIcons.chevron_right,
+                              size: 12, color: palette.highlight),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
-                const SizedBox(height: 8),
-                Button(
+                const SizedBox(height: 12),
+                HyperlinkButton(
                   onPressed: () => showCountryPicker(context),
                   child: const Text('Choose another country'),
                 ),

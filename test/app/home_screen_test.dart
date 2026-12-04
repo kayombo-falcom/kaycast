@@ -123,7 +123,13 @@ void main() {
     await pumpHome(tester, const Size(640, 440));
     await chooseTanzania(tester);
 
-    for (final page in ['Search', 'Favorites', 'Recently watched', 'Home']) {
+    for (final page in [
+      'Search',
+      'Favorites',
+      'Recently watched',
+      'Settings',
+      'Home',
+    ]) {
       await tester.tap(find.text(page).first);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull, reason: page);
@@ -177,7 +183,9 @@ void main() {
   testWidgets('feedback is sent from inside the app', (tester) async {
     final api = FakeFeedbackApi();
     await pumpHome(tester, const Size(1280, 720), feedback: api);
-    await tester.tap(find.byTooltip('Send feedback'));
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Write a message'));
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextBox).at(0), 'Great app');
@@ -191,6 +199,8 @@ void main() {
 
   testWidgets('refresh reloads the channel data', (tester) async {
     final repo = await pumpHome(tester, const Size(1280, 720));
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Refresh channels'));
     await tester.pumpAndSettle();
     // The message fades in after a short delay.

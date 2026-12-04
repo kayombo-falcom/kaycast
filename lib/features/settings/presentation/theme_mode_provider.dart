@@ -13,16 +13,19 @@ class AppThemeMode extends Notifier<ThemeMode> {
 
   /// Applies the choice saved last time, if any.
   void restore(String? saved) {
-    for (final mode in const [ThemeMode.light, ThemeMode.dark]) {
+    for (final mode in ThemeMode.values) {
       if (mode.name == saved) state = mode;
     }
   }
 
-  /// Switches away from the mode currently shown.
-  void toggle(Brightness current) {
-    state = current == Brightness.dark ? ThemeMode.light : ThemeMode.dark;
-    ref.read(libraryStoreProvider).setSetting(settingKey, state.name);
+  void set(ThemeMode mode) {
+    state = mode;
+    ref.read(libraryStoreProvider).setSetting(settingKey, mode.name);
   }
+
+  /// Switches away from the mode currently shown.
+  void toggle(Brightness current) =>
+      set(current == Brightness.dark ? ThemeMode.light : ThemeMode.dark);
 }
 
 final themeModeProvider =

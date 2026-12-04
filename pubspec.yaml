@@ -39,3 +39,24 @@ flutter:
   assets:
     - assets/icons/
     - assets/brand/splash/
+  # Headings, as in the logo. Licence: assets/fonts/OFL.txt
+  fonts:
+    - family: Montserrat
+      fonts:
+        - asset: assets/fonts/Montserrat-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Montserrat-ExtraBold.ttf
+          weight: 800
+
+# Windows installer: `dart run msix:create` (add --store for the Microsoft
+# Store, which signs it and fills in the identity values from Partner Center).
+msix_config:
+  display_name: KayCast
+  publisher_display_name: Hirorims Kayombo
+  identity_name: HirorimsKayombo.KayCast
+  msix_version: 0.1.0.0
+  description: Live TV from around the world, for Windows.
+  logo_path: assets/brand/icons/kaycast-app-icon-512.png
+  capabilities: internetClient
+  languages: en-us
+  install_certificate: false
