@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<!--
+  KayCast's YouTube Live player: YouTube's official embed, with its own
+  controls hidden so the app's controls and keys drive it.
+  Opened by the app as player.html?v=VIDEO_ID. Talks to the app through
+  WebView2: it posts {type, ...} messages and the app calls window.kaycast.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>KayCast YouTube Live</title>
+  <style>
+    html, body, #player { margin: 0; width: 100%; height: 100%; background: #000; overflow: hidden; }
+  </style>
+</head>
+<body>
+  <div id="player"></div>
+  <script>
+    const send = (message) => window.chrome?.webview?.postMessage(message);
+    const video = new URLSearchParams(location.search).get('v');
+    let player;
+
+    // Names match YT.PlayerState, so the app needs no codes.
+    const states = { '-1': 'unstarted', 0: 'ended', 1: 'playing', 2: 'paused', 3: 'buffering', 5: 'cued' };
+
+    window.onYouTubeIframeAPIReady = () => {
+      player = new YT.Player('player', {
+        videoId: video,
+        playerVars: {
+          autoplay: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3,
+          playsinline: 1, rel: 0, origin: location.origin,
+        },
+        events: {
+          onReady: () => { player.playVideo(); send({ type: 'ready' }); },
+          onStateChange: (e) => send({ type: 'state', state: states[e.data] ?? 'unknown' }),
+          // 2 bad id, 5 player error, 100 removed or private,
+          // 101 and 150 the owner blocks embedding or this region.
+          onError: (e) => send({ type: 'error', code: e.data }),
+        },
+      });
+    };
+
+    window.kaycast = {
+      play: () => player?.playVideo(),
+      pause: () => player?.pauseVideo(),
+      setVolume: (volume) => {
+        if (!player) return;
+        player.setVolume(volume);
+        volume > 0 ? player.unMute() : player.mute();
+      },
+    };
+
+    const api = document.createElement('script');
+    api.src = 'https://www.youtube.com/iframe_api';
+    api.onerror = () => send({ type: 'error', code: 'api' });
+    document.head.append(api);
+  </script>
+</body>
+</html>

@@ -18,11 +18,16 @@ class TopBar extends StatelessWidget {
     return Container(
       height: height,
       decoration: BoxDecoration(
+        // A light wash of logo blue in light mode.
+        color: theme.brightness == Brightness.light
+            ? Color.alphaBlend(
+                AppColors.brand.withValues(alpha: 0.18), palette.background)
+            : palette.background,
         border: Border(bottom: BorderSide(color: palette.border)),
       ),
       child: WindowCaption(
         brightness: theme.brightness,
-        backgroundColor: palette.background,
+        backgroundColor: Colors.transparent,
         title: Row(
           children: [
             const AppLogo(size: 18),

@@ -18,6 +18,35 @@ namespace {
 
 constexpr const wchar_t kWindowClassName[] = L"FLUTTER_RUNNER_WIN32_WINDOW";
 
+// Where the window's size, position and maximized state are kept between
+// launches.
+constexpr const wchar_t kSettingsKey[] = L"Software\\KayCast";
+constexpr const wchar_t kPlacementValue[] = L"WindowPlacement";
+
+void SavePlacement(HWND hwnd) {
+  WINDOWPLACEMENT placement{sizeof(WINDOWPLACEMENT)};
+  if (GetWindowPlacement(hwnd, &placement)) {
+    RegSetKeyValue(HKEY_CURRENT_USER, kSettingsKey, kPlacementValue,
+                   REG_BINARY, &placement, sizeof(placement));
+  }
+}
+
+// Restores the saved placement if it is still on a connected monitor.
+bool RestorePlacement(HWND hwnd) {
+  WINDOWPLACEMENT placement{};
+  DWORD size = sizeof(placement);
+  if (RegGetValue(HKEY_CURRENT_USER, kSettingsKey, kPlacementValue,
+                  RRF_RT_REG_BINARY, nullptr, &placement,
+                  &size) != ERROR_SUCCESS ||
+      size != sizeof(placement) ||
+      !MonitorFromRect(&placement.rcNormalPosition, MONITOR_DEFAULTTONULL)) {
+    return false;
+  }
+  // Always opens maximized; the saved size is used when restored down.
+  placement.showCmd = SW_SHOWMAXIMIZED;
+  return SetWindowPlacement(hwnd, &placement);
+}
+
 /// Registry key for app theme preference.
 ///
 /// A value of 0 indicates apps should use dark mode. A non-zero or missing
@@ -150,8 +179,9 @@ bool Win32Window::Create(const std::wstring& title,
 }
 
 bool Win32Window::Show() {
-  // KayCast opens maximized; restoring gives the fitted size from main.cpp.
-  return ShowWindow(window_handle_, SW_SHOWMAXIMIZED);
+  // Maximized, at the user's last position when restored down.
+  return RestorePlacement(window_handle_) ||
+         ShowWindow(window_handle_, SW_SHOWMAXIMIZED);
 }
 
 // static
@@ -181,6 +211,7 @@ Win32Window::MessageHandler(HWND hwnd,
                             LPARAM const lparam) noexcept {
   switch (message) {
     case WM_DESTROY:
+      SavePlacement(hwnd);
       window_handle_ = nullptr;
       Destroy();
       if (quit_on_close_) {
@@ -199,6 +230,12 @@ Win32Window::MessageHandler(HWND hwnd,
       return 0;
     }
     case WM_SIZE: {
+      // Keep the app's size while minimized. Shrinking it to 0x0 makes
+      // Flutter wait for a frame on restore that a playing video can
+      // block, freezing the app (worst in full screen).
+      if (wparam == SIZE_MINIMIZED) {
+        return 0;
+      }
       RECT rect = GetClientArea();
       if (child_content_ != nullptr) {
         // Size and position the child window.

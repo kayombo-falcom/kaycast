@@ -12,16 +12,28 @@ class ThemeToggle extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final brightness = FluentTheme.of(context).brightness;
     final isDark = brightness == Brightness.dark;
+    final palette = AppPalette.of(context);
     return Tooltip(
       message: isDark ? 'Switch to light mode' : 'Switch to dark mode',
-      child: IconButton(
-        icon: Icon(
-          isDark ? FluentIcons.sunny : FluentIcons.clear_night,
-          size: 16,
-          color: AppPalette.of(context).muted,
+      // Same size and hover as the sidebar rows it sits beside.
+      child: SizedBox.square(
+        dimension: 44,
+        child: IconButton(
+          style: ButtonStyle(
+            backgroundColor: WidgetStateProperty.resolveWith((states) =>
+                states.contains(WidgetState.hovered) ||
+                        states.contains(WidgetState.pressed)
+                    ? palette.surface.withValues(alpha: 0.5)
+                    : palette.surface.withValues(alpha: 0)),
+          ),
+          icon: Icon(
+            isDark ? WindowsIcons.brightness : WindowsIcons.quiet_hours,
+            size: 16,
+            color: palette.muted,
+          ),
+          onPressed: () =>
+              ref.read(themeModeProvider.notifier).toggle(brightness),
         ),
-        onPressed: () =>
-            ref.read(themeModeProvider.notifier).toggle(brightness),
       ),
     );
   }

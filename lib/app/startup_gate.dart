@@ -46,10 +46,13 @@ class _StartupGateState extends ConsumerState<StartupGate> {
     ref
         .read(themeModeProvider.notifier)
         .restore(await store.setting(AppThemeMode.settingKey));
+    ref
+        .read(collectionTilesProvider.notifier)
+        .restore(await store.setting(CollectionTiles.settingKey));
     final countries = await ref.read(countriesProvider.future);
-    final saved = await store.setting(SelectedCountry.settingKey);
+    final saved = await store.setting(HomeCountry.settingKey);
     if (saved != null && countries.any((c) => c.code == saved)) {
-      ref.read(selectedCountryProvider.notifier).select(saved);
+      ref.read(homeCountryProvider.notifier).restore(saved);
     }
   }
 
@@ -146,14 +149,7 @@ class _SplashState extends State<_Splash> with SingleTickerProviderStateMixin {
     final error = widget.error;
 
     return Container(
-      decoration: const BoxDecoration(
-        gradient: RadialGradient(
-          center: Alignment(0, -0.16),
-          radius: 1.1,
-          colors: [Color(0xFF10224A), Color(0xFF070E1E), Color(0xFF050B18)],
-          stops: [0, 0.55, 1],
-        ),
-      ),
+      color: AppColors.primary,
       alignment: Alignment.center,
       child: FluentTheme(
         data: AppTheme.dark,
@@ -233,24 +229,13 @@ class _SplashState extends State<_Splash> with SingleTickerProviderStateMixin {
                 child: Transform.translate(
                   offset: Offset(0, 14 * (1 - name.value)),
                   child: Text.rich(
-                    TextSpan(children: [
-                      const TextSpan(
+                    const TextSpan(children: [
+                      TextSpan(
                           text: 'Kay',
                           style: TextStyle(color: AppColors.white)),
-                      WidgetSpan(
-                        alignment: PlaceholderAlignment.baseline,
-                        baseline: TextBaseline.alphabetic,
-                        child: ShaderMask(
-                          shaderCallback: (bounds) => const LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [AppColors.brandLight, AppColors.brand],
-                          ).createShader(bounds),
-                          child: Text('Cast',
-                              style: _wordStyle(typography, name.value)
-                                  .copyWith(color: AppColors.white)),
-                        ),
-                      ),
+                      TextSpan(
+                          text: 'Cast',
+                          style: TextStyle(color: AppColors.brandLight)),
                     ]),
                     style: _wordStyle(typography, name.value),
                   ),

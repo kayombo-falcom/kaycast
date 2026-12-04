@@ -32,7 +32,7 @@ class SearchBox extends StatelessWidget {
       placeholder: placeholder,
       prefix: Padding(
         padding: const EdgeInsetsDirectional.only(start: 10),
-        child: Icon(FluentIcons.search, size: 14, color: palette.muted),
+        child: Icon(WindowsIcons.search, size: 14, color: palette.muted),
       ),
       highlightColor: Colors.transparent,
       unfocusedColor: Colors.transparent,

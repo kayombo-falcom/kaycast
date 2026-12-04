@@ -1,0 +1,45 @@
+name: YouTube Live
+
+# Publishes live.json and the player page to GitHub Pages, for the app's
+# YouTube Live menu. Nothing is committed, so history stays clean.
+# Needs Settings > Pages > Source: GitHub Actions.
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  push:
+    branches: [main]
+    paths: [live/**, .github/workflows/live.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One run at a time; a late run is dropped rather than queued.
+concurrency:
+  group: live
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check which stations are live
+        run: |
+          python3 live/check_live.py site/live.json \
+            "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/live.json"
+          cp live/player.html site/
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

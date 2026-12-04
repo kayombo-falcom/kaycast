@@ -49,6 +49,7 @@ class Channel {
     required this.categories,
     required this.streams,
     this.logoUrl,
+    this.youtubeUrl,
   });
 
   final String id;
@@ -59,4 +60,10 @@ class Channel {
   /// Ordered best quality first.
   final List<StreamSource> streams;
   final String? logoUrl;
+
+  /// Set for a YouTube Live station: its live video or channel on YouTube.
+  /// Its stream is then a player page, shown in a web view.
+  final String? youtubeUrl;
+
+  bool get isYouTube => youtubeUrl != null;
 }

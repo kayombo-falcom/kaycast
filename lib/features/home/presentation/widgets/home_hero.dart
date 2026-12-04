@@ -3,8 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/navigation.dart';
 import '../../../../app/theme.dart';
+import '../../../../shared/widgets/logo_tile_color.dart';
 import '../../../catalog/domain/entities.dart';
 import '../../../library/presentation/library_providers.dart';
+import '../../../player/presentation/player_providers.dart';
+import '../../../player/presentation/widgets/now_playing_indicator.dart';
 import '../../../search/presentation/search_providers.dart';
 import 'live_badge.dart';
 
@@ -35,7 +38,12 @@ class HomeHero extends ConsumerWidget {
       countryName,
       ...channel.categories.take(2).map(categoryLabel),
     ].join(' · ');
+    final playing =
+        ref.watch(playbackProvider.select((p) => p.channel?.id)) == channel.id;
     void watch() => watchChannel(ref, channel);
+    final tile =
+        logoTileColor(context, ref, channel.logoUrl, _Logo.width(context));
+    final dark = FluentTheme.of(context).brightness == Brightness.dark;
 
     final thumbnail = HoverButton(
       onPressed: watch,
@@ -46,7 +54,7 @@ class HomeHero extends ConsumerWidget {
           child: AnimatedContainer(
             duration: kAppTransition,
             decoration: BoxDecoration(
-              color: palette.surface,
+              color: tile,
               borderRadius: BorderRadius.circular(AppRadius.panel),
               border: Border.all(
                 width: 2,
@@ -65,7 +73,15 @@ class HomeHero extends ConsumerWidget {
                     child: _Logo(channel: channel, fallbackSize: 48),
                   ),
                 ),
-                const Positioned(top: 14, left: 14, child: LiveBadge()),
+                Positioned(
+                  top: 14,
+                  left: 14,
+                  child: NowPlayingIndicator(
+                    channelId: channel.id,
+                    badge: true,
+                    fallback: const LiveBadge(),
+                  ),
+                ),
                 if (quality != null)
                   Positioned(
                     top: 14,
@@ -85,18 +101,22 @@ class HomeHero extends ConsumerWidget {
                     ),
                   ),
                 Center(
-                  child: AnimatedScale(
+                  child: AnimatedOpacity(
                     duration: kAppTransition,
-                    scale: states.contains(WidgetState.hovered) ? 1.08 : 1,
-                    child: Container(
-                      width: 68,
-                      height: 68,
-                      decoration: BoxDecoration(
-                        color: palette.highlight.withValues(alpha: 0.9),
-                        shape: BoxShape.circle,
+                    opacity: playing ? 0 : 1,
+                    child: AnimatedScale(
+                      duration: kAppTransition,
+                      scale: states.contains(WidgetState.hovered) ? 1.08 : 1,
+                      child: Container(
+                        width: 68,
+                        height: 68,
+                        decoration: BoxDecoration(
+                          color: palette.highlight.withValues(alpha: 0.9),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(WindowsIcons.play_solid,
+                            size: 24, color: AppColors.white),
                       ),
-                      child: const Icon(FluentIcons.play_solid,
-                          size: 24, color: AppColors.white),
                     ),
                   ),
                 ),
@@ -122,12 +142,13 @@ class HomeHero extends ConsumerWidget {
         const SizedBox(height: 14),
         Row(
           children: [
-            Container(
+            AnimatedContainer(
+              duration: kAppTransition,
               width: 56,
               height: 56,
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: AppColors.white,
+                color: tile,
                 borderRadius: BorderRadius.circular(AppRadius.panel),
                 border: Border.all(color: palette.border),
               ),
@@ -162,14 +183,15 @@ class HomeHero extends ConsumerWidget {
           children: [
             FilledButton(
               onPressed: watch,
-              child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(FluentIcons.play_solid, size: 14),
-                    SizedBox(width: 10),
-                    Text('Watch live'),
+                    const Icon(WindowsIcons.play_solid, size: 14),
+                    const SizedBox(width: 10),
+                    Text(playing ? 'Open player' : 'Watch live'),
                   ],
                 ),
               ),
@@ -184,8 +206,8 @@ class HomeHero extends ConsumerWidget {
                   children: [
                     Icon(
                       favorite
-                          ? FluentIcons.favorite_star_fill
-                          : FluentIcons.favorite_star,
+                          ? WindowsIcons.favorite_star_fill
+                          : WindowsIcons.favorite_star,
                       size: 14,
                       color: favorite ? palette.highlight : null,
                     ),
@@ -203,7 +225,21 @@ class HomeHero extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: palette.surface.withValues(alpha: 0.45),
+        // The app's only gradient. Navy into logo blue in dark mode; white
+        // into a light wash of logo blue in light mode.
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: dark
+              ? [
+                  AppColors.primary,
+                  Color.lerp(AppColors.primary, AppColors.brand, 0.55)!,
+                ]
+              : [
+                  palette.surface,
+                  Color.lerp(palette.surface, AppColors.brand, 0.14)!,
+                ],
+        ),
         borderRadius: BorderRadius.circular(AppRadius.large),
         border: Border.all(color: palette.border),
       ),
@@ -232,6 +268,10 @@ class _Logo extends StatelessWidget {
   final Channel channel;
   final double fallbackSize;
 
+  /// Decode size, shared with the tile colour so the image is read once.
+  static int width(BuildContext context) =>
+      (240 * MediaQuery.devicePixelRatioOf(context)).round();
+
   @override
   Widget build(BuildContext context) {
     final letter = Center(
@@ -242,7 +282,7 @@ class _Logo extends StatelessWidget {
         style: TextStyle(
           fontSize: fallbackSize,
           fontWeight: FontWeight.w800,
-          color: AppColors.slate,
+          color: AppPalette.of(context).muted,
         ),
       ),
     );
@@ -251,7 +291,7 @@ class _Logo extends StatelessWidget {
     return Image.network(
       url,
       fit: BoxFit.contain,
-      cacheWidth: (240 * MediaQuery.devicePixelRatioOf(context)).round(),
+      cacheWidth: width(context),
       errorBuilder: (_, __, ___) => letter,
     );
   }

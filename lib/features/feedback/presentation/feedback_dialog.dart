@@ -9,6 +9,22 @@ import '../data/feedback_api.dart';
 final feedbackApiProvider =
     Provider<FeedbackApi>((ref) => FeedbackApi(ref.watch(dioProvider)));
 
+/// The unsent message and email. Kept when the box is put aside, so it
+/// opens again where the user left off; Cancel and sending clear it.
+class FeedbackDraft extends Notifier<({String message, String email})> {
+  @override
+  ({String message, String email}) build() => (message: '', email: '');
+
+  void set(String message, String email) =>
+      state = (message: message, email: email);
+
+  void clear() => set('', '');
+}
+
+final feedbackDraftProvider =
+    NotifierProvider<FeedbackDraft, ({String message, String email})>(
+        FeedbackDraft.new);
+
 /// Message box to the developer; the email is optional, for a reply.
 Future<void> showFeedbackDialog(BuildContext context) => showDialog<void>(
       context: context,
@@ -24,8 +40,9 @@ class _FeedbackDialog extends ConsumerStatefulWidget {
 }
 
 class _FeedbackDialogState extends ConsumerState<_FeedbackDialog> {
-  final _message = TextEditingController();
-  final _email = TextEditingController();
+  late final _draft = ref.read(feedbackDraftProvider);
+  late final _message = TextEditingController(text: _draft.message);
+  late final _email = TextEditingController(text: _draft.email);
   bool _sending = false;
   bool _sent = false;
   String? _error;
@@ -43,6 +60,11 @@ class _FeedbackDialogState extends ConsumerState<_FeedbackDialog> {
         RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email);
   }
 
+  void _edited() {
+    ref.read(feedbackDraftProvider.notifier).set(_message.text, _email.text);
+    setState(() {});
+  }
+
   bool get _canSend =>
       !_sending && _message.text.trim().isNotEmpty && _emailValid;
 
@@ -56,6 +78,7 @@ class _FeedbackDialogState extends ConsumerState<_FeedbackDialog> {
             message: _message.text.trim(),
             email: _email.text.trim(),
           );
+      ref.read(feedbackDraftProvider.notifier).clear();
       if (mounted) setState(() => _sent = true);
     } on Failure catch (e) {
       if (mounted) setState(() => _error = e.message);
@@ -70,6 +93,10 @@ class _FeedbackDialogState extends ConsumerState<_FeedbackDialog> {
     final palette = AppPalette.of(context);
     final error = _error;
     void close() => Navigator.of(context).pop();
+    void cancel() {
+      ref.read(feedbackDraftProvider.notifier).clear();
+      close();
+    }
 
     if (_sent) {
       final email = _email.text.trim();
@@ -77,7 +104,7 @@ class _FeedbackDialogState extends ConsumerState<_FeedbackDialog> {
         constraints: const BoxConstraints(maxWidth: 360),
         content: Row(
           children: [
-            Icon(FluentIcons.completed_solid,
+            Icon(WindowsIcons.completed_solid,
                 size: 24, color: palette.highlight),
             const SizedBox(width: 12),
             Expanded(
@@ -103,7 +130,19 @@ class _FeedbackDialogState extends ConsumerState<_FeedbackDialog> {
 
     return ContentDialog(
       constraints: const BoxConstraints(maxWidth: 440),
-      title: const Text('Send feedback'),
+      title: Row(
+        children: [
+          const Expanded(child: Text('Send feedback')),
+          Tooltip(
+            message: 'Put aside, your message is kept',
+            child: IconButton(
+              icon: Icon(WindowsIcons.chrome_minimize,
+                  size: 12, color: palette.muted),
+              onPressed: close,
+            ),
+          ),
+        ],
+      ),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -124,7 +163,7 @@ class _FeedbackDialogState extends ConsumerState<_FeedbackDialog> {
                 maxLines: 8,
                 maxLength: 2000,
                 placeholder: 'What happened, or what would you like to see?',
-                onChanged: (_) => setState(() {}),
+                onChanged: (_) => _edited(),
               ),
             ),
             const SizedBox(height: 12),
@@ -134,7 +173,7 @@ class _FeedbackDialogState extends ConsumerState<_FeedbackDialog> {
                 controller: _email,
                 placeholder: 'name@example.com',
                 keyboardType: TextInputType.emailAddress,
-                onChanged: (_) => setState(() {}),
+                onChanged: (_) => _edited(),
                 onSubmitted: (_) {
                   if (_canSend) _send();
                 },
@@ -159,7 +198,7 @@ class _FeedbackDialogState extends ConsumerState<_FeedbackDialog> {
         ),
       ),
       actions: [
-        Button(onPressed: close, child: const Text('Cancel')),
+        Button(onPressed: cancel, child: const Text('Cancel')),
         FilledButton(
           onPressed: _canSend ? _send : null,
           child: _sending

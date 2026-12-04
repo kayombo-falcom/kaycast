@@ -14,24 +14,27 @@ import '../domain/entities.dart';
 import 'catalog_providers.dart';
 import 'sidebar/country_code_badge.dart';
 
-/// Opens the country picker (Ctrl+K). Choosing a country shows its
-/// channels on Home.
-Future<void> showCountryPicker(BuildContext context) => showDialog<void>(
+/// Opens the country picker. Choosing a country shows its
+/// channels on Home. With [home], it sets the home country instead.
+Future<void> showCountryPicker(BuildContext context, {bool home = false}) =>
+    showDialog<void>(
       context: context,
       barrierDismissible: true,
-      builder: (_) => const _CountryPickerDialog(),
+      builder: (_) => _CountryPickerDialog(home: home),
     );
 
 class _CountryPickerDialog extends StatelessWidget {
-  const _CountryPickerDialog();
+  const _CountryPickerDialog({required this.home});
+
+  final bool home;
 
   @override
   Widget build(BuildContext context) {
     final height = (MediaQuery.sizeOf(context).height - 240).clamp(200, 480);
     return ContentDialog(
-      title: const Text('Choose a country'),
+      title: Text(home ? 'Choose your home country' : 'Choose a country'),
       constraints: const BoxConstraints(maxWidth: 720),
-      content: SizedBox(height: height.toDouble(), child: const _Picker()),
+      content: SizedBox(height: height.toDouble(), child: _Picker(home: home)),
       actions: [
         Button(
           onPressed: () => Navigator.of(context).pop(),
@@ -43,7 +46,9 @@ class _CountryPickerDialog extends StatelessWidget {
 }
 
 class _Picker extends ConsumerStatefulWidget {
-  const _Picker();
+  const _Picker({required this.home});
+
+  final bool home;
 
   @override
   ConsumerState<_Picker> createState() => _PickerState();
@@ -72,8 +77,12 @@ class _PickerState extends ConsumerState<_Picker> {
   }
 
   void _choose(Country country) {
-    ref.read(selectedCountryProvider.notifier).select(country.code);
-    ref.read(currentViewProvider.notifier).show(AppView.home);
+    if (widget.home) {
+      ref.read(homeCountryProvider.notifier).set(country.code);
+    } else {
+      ref.read(selectedCountryProvider.notifier).select(country.code);
+      ref.read(currentViewProvider.notifier).show(AppView.home);
+    }
     Navigator.of(context).pop();
   }
 
@@ -81,7 +90,8 @@ class _PickerState extends ConsumerState<_Picker> {
   Widget build(BuildContext context) {
     final countries = ref.watch(countriesProvider);
     final pinned = ref.watch(pinnedCountriesProvider).value ?? const [];
-    final selected = ref.watch(selectedCountryProvider);
+    final selected =
+        ref.watch(widget.home ? homeCountryProvider : selectedCountryProvider);
     final typography = FluentTheme.of(context).typography;
     final palette = AppPalette.of(context);
 
@@ -90,7 +100,7 @@ class _PickerState extends ConsumerState<_Picker> {
       children: [
         SearchBox(
           autofocus: true,
-          placeholder: 'Type a country name or code, like Kenya or KE',
+          placeholder: 'Type a country name or code, like Tanzania or TZ',
           onChanged: (v) => setState(() => _query = v),
           onSubmitted: (_) {
             final first = _filter(countries.value ?? const []).firstOrNull;
@@ -107,6 +117,21 @@ class _PickerState extends ConsumerState<_Picker> {
             ),
         ]),
         const SizedBox(height: 12),
+        if (!widget.home)
+          SizedBox(
+            height: 44,
+            child: SelectableRow(
+              leading: Icon(WindowsIcons.globe, size: 16, color: palette.muted),
+              title: 'Worldwide',
+              subtitle: 'Suggested channels from every country',
+              selected: selected == null,
+              onPressed: () {
+                ref.read(selectedCountryProvider.notifier).clear();
+                ref.read(currentViewProvider.notifier).show(AppView.home);
+                Navigator.of(context).pop();
+              },
+            ),
+          ),
         Expanded(
           child: countries.when(
             loading: () => const MessageView.loading('Loading countries...'),
@@ -164,8 +189,8 @@ class _PickerState extends ConsumerState<_Picker> {
                           child: IconButton(
                             icon: Icon(
                               isPinned
-                                  ? FluentIcons.pinned_fill
-                                  : FluentIcons.pinned,
+                                  ? WindowsIcons.pinned_fill
+                                  : WindowsIcons.pinned,
                               size: 14,
                               color:
                                   isPinned ? palette.highlight : palette.muted,

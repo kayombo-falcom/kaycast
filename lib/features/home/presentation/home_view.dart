@@ -7,6 +7,7 @@ import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/filter_chip.dart';
 import '../../../shared/widgets/message_view.dart';
 import '../../../shared/widgets/search_box.dart';
+import '../../../shared/widgets/section_title.dart';
 import '../../../shared/widgets/skeleton_box.dart';
 import '../../../shared/widgets/skeleton_pulse.dart';
 import '../../../shared/widgets/smooth_scroll_controller.dart';
@@ -15,14 +16,13 @@ import '../../catalog/presentation/catalog_providers.dart';
 import '../../catalog/presentation/country_picker_dialog.dart';
 import '../../catalog/presentation/sidebar/country_code_badge.dart';
 import '../../library/presentation/library_providers.dart';
-import '../../onboarding/welcome_view.dart';
 import '../../search/presentation/search_providers.dart';
 import 'widgets/channel_card.dart';
 import 'widgets/channel_grid_skeleton.dart';
 import 'widgets/home_hero.dart';
 
-/// Home: hero, categories and channel grids. Shows the welcome screen until
-/// a country is chosen.
+/// Home: hero, categories and channel grids. Until a country is chosen it
+/// suggests channels from around the world.
 class HomeView extends ConsumerStatefulWidget {
   const HomeView({super.key});
 
@@ -30,12 +30,31 @@ class HomeView extends ConsumerStatefulWidget {
   ConsumerState<HomeView> createState() => _HomeViewState();
 }
 
+/// The category chosen on Home. Kept while watching a channel; cleared when
+/// the country changes, since each country has its own categories.
+class _HomeCategory extends Notifier<String?> {
+  @override
+  String? build() {
+    ref.watch(selectedCountryProvider);
+    return null;
+  }
+
+  void select(String? category) => state = category;
+}
+
+final _homeCategoryProvider =
+    NotifierProvider<_HomeCategory, String?>(_HomeCategory.new);
+
 class _HomeViewState extends ConsumerState<HomeView> {
   /// Channels in the "News from around the world" row.
   static const int _worldNews = 10;
 
+  /// Channels suggested when no country is chosen, and the most from one
+  /// country, so no country fills the grid.
+  static const int _suggestions = 48;
+  static const int _perCountry = 3;
+
   final _scroll = SmoothScrollController();
-  String? _category;
 
   @override
   void dispose() {
@@ -43,45 +62,72 @@ class _HomeViewState extends ConsumerState<HomeView> {
     super.dispose();
   }
 
+  /// Opens Search with the typed text carried over.
   void _searchAllCountries() {
-    ref
-        .read(searchOptionsProvider.notifier)
-        .start(ref.read(searchQueryProvider), allCountries: true);
+    final query = ref.read(searchQueryProvider);
     ref.read(currentViewProvider.notifier).show(AppView.search);
+    ref.read(searchOptionsProvider.notifier).start(query, allCountries: true);
+  }
+
+  /// A few working channels from each country in turn, biggest catalogues
+  /// first.
+  static List<Channel> _mix(Iterable<Channel> channels) {
+    final byCountry = <String, List<Channel>>{};
+    for (final c in channels) {
+      byCountry.putIfAbsent(c.countryCode, () => []).add(c);
+    }
+    final lists = byCountry.values.toList()
+      ..sort((a, b) => b.length.compareTo(a.length));
+    final mixed = <Channel>[];
+    for (var round = 0; round < _perCountry; round++) {
+      for (final list in lists) {
+        if (round < list.length) mixed.add(list[round]);
+        if (mixed.length == _suggestions) return mixed;
+      }
+    }
+    return mixed;
   }
 
   @override
   Widget build(BuildContext context) {
     final code = ref.watch(selectedCountryProvider);
-    if (code == null) return const WelcomeView();
-
-    final typography = FluentTheme.of(context).typography;
-    final palette = AppPalette.of(context);
     final countries = {
       for (final c in ref.watch(countriesProvider).value ?? const <Country>[])
         c.code: c,
     };
-    final countryName = countries[code]?.name ?? code;
-    final channels = ref.watch(channelsProvider);
-    final allChannels = ref.watch(allChannelsProvider).value;
+    final countryName = code == null ? null : countries[code]?.name ?? code;
+    final allChannelsAsync = ref.watch(allChannelsProvider);
+    final allChannels = allChannelsAsync.value;
+    final channels = code == null
+        ? allChannelsAsync.whenData((all) => all.values.toList())
+        : ref.watch(channelsProvider);
     final offline = ref.watch(offlineChannelsProvider).value ?? const {};
     final favorites = ref.watch(favoritesProvider).value ?? const [];
     final query = ref.watch(searchQueryProvider).trim();
+    final selectedCategory = ref.watch(_homeCategoryProvider);
 
     final all = channels.value ?? const <Channel>[];
     final categories = topCategories(all);
-    final shown = _category == null
+    var shown = selectedCategory == null
         ? all
-        : all.where((c) => c.categories.contains(_category)).toList();
+        : all.where((c) => c.categories.contains(selectedCategory)).toList();
+    if (code == null) {
+      final lower = query.toLowerCase();
+      shown = query.isEmpty
+          ? _mix(shown.where((c) => !offline.containsKey(c.id)))
+          : shown.where((c) => c.name.toLowerCase().contains(lower)).toList();
+    }
 
     // Last watched, else the first working channel.
     final lastId = ref.watch(historyProvider).value?.firstOrNull;
     final last = lastId == null ? null : allChannels?[lastId];
-    final featured = all.where((c) => !offline.containsKey(c.id)).firstOrNull;
+    final featured = (code == null ? shown : all)
+        .where((c) => !offline.containsKey(c.id))
+        .firstOrNull;
     // Hidden while searching, so matches sit right under the search box.
     final hero = query.isEmpty ? last ?? featured : null;
 
-    final worldNews = query.isEmpty && _category == null
+    final worldNews = code != null && query.isEmpty && selectedCategory == null
         ? (allChannels?.values ?? const <Channel>[])
             .where((c) =>
                 c.countryCode != code &&
@@ -96,28 +142,6 @@ class _HomeViewState extends ConsumerState<HomeView> {
           offline: offline.containsKey(c.id),
           favorite: favorites.contains(c.id),
           onPressed: () => watchChannel(ref, c),
-        );
-
-    Widget sectionTitle(String title, {String? count}) => Padding(
-          padding: const EdgeInsets.fromLTRB(24, 28, 24, 14),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Flexible(
-                child: Text(title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: typography.subtitle
-                        ?.copyWith(fontWeight: FontWeight.w800)),
-              ),
-              if (count != null) ...[
-                const SizedBox(width: 12),
-                Text(count,
-                    style: typography.body?.copyWith(color: palette.muted)),
-              ],
-            ],
-          ),
         );
 
     return CustomScrollView(
@@ -144,7 +168,9 @@ class _HomeViewState extends ConsumerState<HomeView> {
                 channel: hero,
                 label: last != null
                     ? 'Continue watching'
-                    : 'Featured in $countryName',
+                    : countryName == null
+                        ? 'Featured'
+                        : 'Featured in $countryName',
                 countryName: countries[hero.countryCode]?.name ?? '',
               )
             else if (channels.isLoading && query.isEmpty)
@@ -157,16 +183,20 @@ class _HomeViewState extends ConsumerState<HomeView> {
                 for (final category in [null, ...categories])
                   FilterChip(
                     label: category == null ? 'All' : categoryLabel(category),
-                    selected: _category == category,
-                    onPressed: () => setState(() => _category = category),
+                    selected: selectedCategory == category,
+                    onPressed: () => ref
+                        .read(_homeCategoryProvider.notifier)
+                        .select(category),
                   ),
               ]),
             ],
           ]),
         ),
         SliverToBoxAdapter(
-          child: sectionTitle(
-            'Live in $countryName',
+          child: SectionTitle(
+            countryName == null
+                ? 'Suggested from around the world'
+                : 'Live in $countryName',
             count: channels.hasValue ? '${shown.length} channels' : null,
           ),
         ),
@@ -176,22 +206,32 @@ class _HomeViewState extends ConsumerState<HomeView> {
           ),
           error: (e, _) => SliverFillRemaining(
             hasScrollBody: false,
-            child: MessageView.error(e.toString(),
-                onRetry: () => ref.invalidate(channelsProvider)),
+            child: MessageView.error(
+              e.toString(),
+              onRetry: () => code == null
+                  ? ref.invalidate(allChannelsProvider)
+                  : ref.invalidate(channelsProvider),
+            ),
           ),
           data: (_) => shown.isEmpty
               ? SliverFillRemaining(
                   hasScrollBody: false,
                   child: EmptyState(
-                    icon: FluentIcons.search,
+                    icon: WindowsIcons.search,
                     title: query.isEmpty
                         ? 'No channels here'
                         : 'No channels match "$query"',
                     message: query.isEmpty
                         ? 'Try another category.'
-                        : 'It may be listed under another country.',
-                    actionLabel: query.isEmpty ? null : 'Search all countries',
-                    onAction: query.isEmpty ? null : _searchAllCountries,
+                        : code == null
+                            ? 'Check the spelling, or try a shorter name.'
+                            : 'It may be listed under another country.',
+                    actionLabel: query.isEmpty || code == null
+                        ? null
+                        : 'Search all countries',
+                    onAction: query.isEmpty || code == null
+                        ? null
+                        : _searchAllCountries,
                   ),
                 )
               : SliverPadding(
@@ -204,7 +244,8 @@ class _HomeViewState extends ConsumerState<HomeView> {
                 ),
         ),
         if (worldNews.isNotEmpty) ...[
-          SliverToBoxAdapter(child: sectionTitle('News from around the world')),
+          const SliverToBoxAdapter(
+              child: SectionTitle('News from around the world')),
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
             sliver: SliverGrid.builder(
@@ -229,8 +270,9 @@ class _TopRow extends ConsumerWidget {
     required this.onPlayFirst,
   });
 
-  final String code;
-  final String countryName;
+  /// Null when no country is chosen.
+  final String? code;
+  final String? countryName;
   final VoidCallback onSearchAll;
 
   /// Enter in the search box: play the best match.
@@ -240,6 +282,8 @@ class _TopRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final palette = AppPalette.of(context);
     final typography = FluentTheme.of(context).typography;
+    final code = this.code;
+    final countryName = this.countryName;
     final pinned =
         (ref.watch(pinnedCountriesProvider).value ?? const []).contains(code);
     final updated = ref.watch(lastUpdatedProvider).value;
@@ -253,7 +297,9 @@ class _TopRow extends ConsumerWidget {
           constraints: const BoxConstraints(minWidth: 280, maxWidth: 520),
           child: IntrinsicWidth(
             child: SearchBox(
-              placeholder: 'Search in $countryName',
+              placeholder: countryName == null
+                  ? 'Search channels'
+                  : 'Search in $countryName',
               onChanged: (v) => ref.read(searchQueryProvider.notifier).set(v),
               onSubmitted: (_) => onPlayFirst(),
             ),
@@ -264,7 +310,7 @@ class _TopRow extends ConsumerWidget {
           child: const Text('All countries'),
         ),
         Tooltip(
-          message: 'Change country (Ctrl+K)',
+          message: code == null ? 'Show one country' : 'Change country',
           child: Button(
             onPressed: () => showCountryPicker(context),
             child: Padding(
@@ -272,26 +318,32 @@ class _TopRow extends ConsumerWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  CountryCodeBadge(code),
-                  const SizedBox(width: 10),
-                  Text(countryName, style: typography.bodyStrong),
+                  if (code != null) ...[
+                    CountryCodeBadge(code),
+                    const SizedBox(width: 10),
+                  ],
+                  Text(countryName ?? 'Choose a country',
+                      style: typography.bodyStrong),
                   const SizedBox(width: 8),
-                  Icon(FluentIcons.chevron_down,
+                  Icon(WindowsIcons.chevron_down,
                       size: 10, color: palette.muted),
                 ],
               ),
             ),
           ),
         ),
-        Tooltip(
-          message: pinned ? 'Unpin from the sidebar' : 'Pin to the sidebar',
-          child: IconButton(
-            icon: Icon(pinned ? FluentIcons.pinned_fill : FluentIcons.pinned,
-                size: 16, color: pinned ? palette.highlight : palette.muted),
-            onPressed: () =>
-                ref.read(pinnedCountriesProvider.notifier).toggle(code),
+        if (code != null)
+          Tooltip(
+            message: pinned ? 'Unpin from the sidebar' : 'Pin to the sidebar',
+            child: IconButton(
+              icon: Icon(
+                  pinned ? WindowsIcons.pinned_fill : WindowsIcons.pinned,
+                  size: 16,
+                  color: pinned ? palette.highlight : palette.muted),
+              onPressed: () =>
+                  ref.read(pinnedCountriesProvider.notifier).toggle(code),
+            ),
           ),
-        ),
         if (updated != null)
           Row(
             mainAxisSize: MainAxisSize.min,

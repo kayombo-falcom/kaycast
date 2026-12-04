@@ -24,10 +24,10 @@ class VolumeControl extends ConsumerWidget {
               child: IconButton(
                 icon: Icon(
                   volume == 0
-                      ? FluentIcons.volume0
+                      ? WindowsIcons.volume0
                       : volume < 50
-                          ? FluentIcons.volume2
-                          : FluentIcons.volume3,
+                          ? WindowsIcons.volume2
+                          : WindowsIcons.volume3,
                   size: 16,
                 ),
                 onPressed: playback.toggleMute,

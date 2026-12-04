@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/navigation.dart';
 import '../../../../app/theme.dart';
 import '../../../catalog/presentation/catalog_providers.dart';
+import '../playback_controller.dart';
 import '../player_providers.dart';
 import 'play_pause_button.dart';
 import 'video_surface.dart';
@@ -80,7 +81,24 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
             curve: Curves.easeOutCubic,
             child: _shrunk
                 ? const SizedBox(width: double.infinity)
-                : const AspectRatio(aspectRatio: 16 / 9, child: VideoSurface()),
+                : AspectRatio(
+                    aspectRatio: 16 / 9,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        const VideoSurface(),
+                        if (switch (playback.phase) {
+                          PlaybackPhase.connecting ||
+                          PlaybackPhase.tryingBackup ||
+                          PlaybackPhase.buffering =>
+                            true,
+                          _ => false,
+                        })
+                          const IgnorePointer(
+                              child: Center(child: ProgressRing())),
+                      ],
+                    ),
+                  ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
@@ -112,11 +130,11 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
                 const PlayPauseButton(),
                 action(
                   _shrunk ? 'Show video' : 'Shrink',
-                  _shrunk ? FluentIcons.chevron_up : FluentIcons.chevron_down,
+                  _shrunk ? WindowsIcons.chevron_up : WindowsIcons.chevron_down,
                   () => setState(() => _shrunk = !_shrunk),
                 ),
-                action('Expand', FluentIcons.full_screen, expand),
-                action('Stop and close', FluentIcons.chrome_close,
+                action('Expand', WindowsIcons.full_screen, expand),
+                action('Stop and close', WindowsIcons.chrome_close,
                     ref.read(selectedChannelProvider.notifier).clear),
               ],
             ),

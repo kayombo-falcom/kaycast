@@ -7,6 +7,8 @@ import 'package:kaycast/app/home_screen.dart';
 import 'package:kaycast/app/theme.dart';
 import 'package:kaycast/core/database/app_database.dart';
 import 'package:kaycast/core/database/database_provider.dart';
+import 'package:kaycast/core/errors/failure.dart';
+import 'package:kaycast/core/network/connection.dart';
 import 'package:kaycast/features/catalog/domain/catalog_repository.dart';
 import 'package:kaycast/features/catalog/domain/entities.dart';
 import 'package:kaycast/features/catalog/presentation/catalog_providers.dart';
@@ -18,6 +20,7 @@ import 'package:kaycast/shared/widgets/filter_chip.dart';
 
 class FakeRepository implements CatalogRepository {
   int refreshes = 0;
+  bool offline = false;
 
   @override
   Future<List<Country>> getCountries() async => const [
@@ -42,7 +45,10 @@ class FakeRepository implements CatalogRepository {
       [...await getChannels('KE'), ...await getChannels('TZ')];
 
   @override
-  Future<void> refresh() async => refreshes++;
+  Future<void> refresh() async {
+    refreshes++;
+    if (offline) throw const Failure('No internet');
+  }
 
   @override
   Future<DateTime?> lastUpdated() async =>
@@ -57,6 +63,13 @@ class FakeFeedbackApi implements FeedbackApi {
       messages.add(message);
 }
 
+class FakeConnectionChecker implements ConnectionChecker {
+  bool online = true;
+
+  @override
+  Future<bool> isOnline() async => online;
+}
+
 /// No real video player in tests.
 class IdlePlayback extends PlaybackController {
   @override
@@ -64,7 +77,7 @@ class IdlePlayback extends PlaybackController {
 }
 
 Future<FakeRepository> pumpHome(WidgetTester tester, Size size,
-    {FeedbackApi? feedback}) async {
+    {FeedbackApi? feedback, FakeConnectionChecker? connection}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -76,6 +89,8 @@ Future<FakeRepository> pumpHome(WidgetTester tester, Size size,
       catalogRepositoryProvider.overrideWithValue(repo),
       appDatabaseProvider.overrideWithValue(db),
       playbackProvider.overrideWith(IdlePlayback.new),
+      connectionCheckerProvider
+          .overrideWithValue(connection ?? FakeConnectionChecker()),
       if (feedback != null) feedbackApiProvider.overrideWithValue(feedback),
     ],
     child: FluentApp(theme: AppTheme.dark, home: const HomeScreen()),
@@ -103,7 +118,8 @@ void main() {
         'fits a ${size.width.toInt()}x${size.height.toInt()} window '
         'after picking a country', (tester) async {
       await pumpHome(tester, size);
-      expect(find.text('Welcome to KayCast'), findsOneWidget);
+      // Before a country is chosen, Home suggests channels from everywhere.
+      expect(find.text('FEATURED'), findsOneWidget);
 
       await chooseTanzania(tester);
       expect(find.text('FEATURED IN TANZANIA'), findsOneWidget);
@@ -123,7 +139,13 @@ void main() {
     await pumpHome(tester, const Size(640, 440));
     await chooseTanzania(tester);
 
-    for (final page in ['Search', 'Favorites', 'Recently watched', 'Home']) {
+    for (final page in [
+      'Search',
+      'Favorites',
+      'Recently watched',
+      'Settings',
+      'Home',
+    ]) {
       await tester.tap(find.text(page).first);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull, reason: page);
@@ -177,7 +199,9 @@ void main() {
   testWidgets('feedback is sent from inside the app', (tester) async {
     final api = FakeFeedbackApi();
     await pumpHome(tester, const Size(1280, 720), feedback: api);
-    await tester.tap(find.byTooltip('Send feedback'));
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Write a message'));
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextBox).at(0), 'Great app');
@@ -189,8 +213,29 @@ void main() {
     expect(find.text('Message sent'), findsOneWidget);
   });
 
+  testWidgets('shows an offline banner until the connection is back',
+      (tester) async {
+    final connection = FakeConnectionChecker()..online = false;
+    final repo =
+        await pumpHome(tester, const Size(1280, 720), connection: connection);
+    repo.offline = true;
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Refresh channels'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining("You're offline"), findsOneWidget);
+
+    connection.online = true;
+    await tester.pump(Connection.recheckEvery);
+    await tester.pumpAndSettle();
+    expect(find.textContaining("You're offline"), findsNothing);
+    await tester.pump(const Duration(seconds: 10)); // let the message close
+  });
+
   testWidgets('refresh reloads the channel data', (tester) async {
     final repo = await pumpHome(tester, const Size(1280, 720));
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Refresh channels'));
     await tester.pumpAndSettle();
     // The message fades in after a short delay.

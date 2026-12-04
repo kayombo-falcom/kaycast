@@ -16,6 +16,17 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
     CreateAndAttachConsole();
   }
 
+  // One KayCast at a time: a second launch brings the open window forward.
+  HANDLE instance_lock =
+      ::CreateMutex(nullptr, TRUE, L"KayCast.SingleInstance");
+  if (::GetLastError() == ERROR_ALREADY_EXISTS) {
+    if (HWND open = ::FindWindow(L"FLUTTER_RUNNER_WIN32_WINDOW", L"KayCast")) {
+      if (::IsIconic(open)) ::ShowWindow(open, SW_RESTORE);
+      ::SetForegroundWindow(open);
+    }
+    return EXIT_SUCCESS;
+  }
+
   // Initialize COM, so that it is available for use in the library and/or
   // plugins.
   ::CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
@@ -45,7 +56,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
       static_cast<unsigned int>(work.top / scale + (work_height - height) / 2));
   Win32Window::Size size(static_cast<unsigned int>(width),
                          static_cast<unsigned int>(height));
-  if (!window.Create(L"kaycast", origin, size)) {
+  if (!window.Create(L"KayCast", origin, size)) {
     return EXIT_FAILURE;
   }
   window.SetQuitOnClose(true);
@@ -57,5 +68,6 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   }
 
   ::CoUninitialize();
+  ::CloseHandle(instance_lock);
   return EXIT_SUCCESS;
 }

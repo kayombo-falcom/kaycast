@@ -4,9 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:media_kit/media_kit.dart';
 
 import '../../../core/constants/api_constants.dart';
+import '../../../core/network/connection.dart';
 import '../../catalog/domain/entities.dart';
 import '../../catalog/presentation/catalog_providers.dart';
 import '../../library/presentation/library_providers.dart';
+import '../../youtube_live/domain/live_station.dart';
+import '../../youtube_live/presentation/live_providers.dart';
+import '../../youtube_live/presentation/live_player.dart';
 import 'player_providers.dart';
 
 /// What the player is doing, so each step can be drawn clearly.
@@ -28,6 +32,13 @@ enum PlaybackPhase {
 
   /// Every stream failed.
   offline,
+
+  /// The internet is down, so the channel itself is not to blame.
+  noInternet,
+
+  /// A YouTube station that can't play here; [PlaybackState.issue] says
+  /// why.
+  unavailable,
 }
 
 class PlaybackState {
@@ -36,6 +47,7 @@ class PlaybackState {
     this.phase = PlaybackPhase.idle,
     this.streamIndex = 0,
     this.nextChannel,
+    this.issue,
   });
 
   /// The channel being played, or null before one is picked.
@@ -50,6 +62,9 @@ class PlaybackState {
   /// stays.
   final Channel? nextChannel;
 
+  /// When [phase] is unavailable: why.
+  final LiveIssue? issue;
+
   int get streamCount => channel?.streams.length ?? 0;
 
   /// Shown under the channel name in the control bar.
@@ -59,6 +74,16 @@ class PlaybackState {
           'Trying stream ${streamIndex + 1} of $streamCount...',
         PlaybackPhase.buffering => 'Buffering...',
         PlaybackPhase.offline => '${channel?.name} is offline right now.',
+        PlaybackPhase.noInternet => 'No internet connection.',
+        PlaybackPhase.unavailable => switch (issue) {
+            LiveIssue.notLive => 'Not live right now.',
+            LiveIssue.ended => 'The live stream has ended.',
+            LiveIssue.blocked => 'Only on YouTube.',
+            LiveIssue.noWebView => 'Needs Microsoft Edge WebView2.',
+            _ => "Couldn't start.",
+          },
+        PlaybackPhase.playing when channel?.isYouTube ?? false =>
+          'Streaming from YouTube',
         _ => null,
       };
 }
@@ -76,6 +101,8 @@ class PlaybackController extends Notifier<PlaybackState> {
   double _volumeBeforeMute = 100;
 
   Player get _player => ref.read(playerProvider);
+  LivePlayer get _live => ref.read(livePlayerProvider.notifier);
+  bool get _onYouTube => state.channel?.isYouTube ?? false;
 
   @override
   PlaybackState build() {
@@ -85,6 +112,11 @@ class PlaybackController extends Notifier<PlaybackState> {
         if (w != null && w > 0) _onVideoShown();
       }),
       _player.stream.buffering.listen(_onBuffering),
+      // The main player keeps the volume, so both players share it.
+      _player.stream.volume.listen((v) {
+        if (_onYouTube) _live.setVolume(v);
+      }),
+      _live.events.listen(_onLiveEvent),
     ];
     ref.onDispose(() {
       _startTimer?.cancel();
@@ -92,6 +124,10 @@ class PlaybackController extends Notifier<PlaybackState> {
       for (final s in subs) {
         s.cancel();
       }
+    });
+    // Resume by itself when the connection comes back.
+    ref.listen<bool>(connectionProvider, (_, online) {
+      if (online && state.phase == PlaybackPhase.noInternet) retry();
     });
     ref.listen<Channel?>(selectedChannelProvider, (previous, next) {
       if (next == null) {
@@ -107,6 +143,8 @@ class PlaybackController extends Notifier<PlaybackState> {
   Future<void> _play(Channel channel, int index) async {
     _startTimer?.cancel();
     _nextTimer?.cancel();
+    if (channel.isYouTube) return _playYouTube(channel);
+    _live.stop();
     if (index >= channel.streams.length) {
       await _player.stop();
       ref.read(offlineChannelsProvider.notifier).set(channel.id, true);
@@ -133,12 +171,82 @@ class PlaybackController extends Notifier<PlaybackState> {
     _startTimer = Timer(ApiConstants.streamStartTimeout, _onStreamFailed);
   }
 
-  void _onStreamFailed() {
+  /// YouTube stations have one stream, their player page, shown in the web
+  /// player. Without it, the station can't play here and says why.
+  Future<void> _playYouTube(Channel channel) async {
+    await _player.stop();
+    if (channel.streams.isEmpty) {
+      _live.stop();
+      final issue = ref.read(liveStationProvider(channel.id))?.issue;
+      return _unavailable(issue ?? LiveIssue.notLive, channel);
+    }
+    state = PlaybackState(channel: channel, phase: PlaybackPhase.connecting);
+    if (!await _live.open(channel.streams.first.url, _player.state.volume)) {
+      return _unavailable(LiveIssue.noWebView, channel);
+    }
+    _startTimer = Timer(ApiConstants.liveStartTimeout,
+        () => _onLiveEvent(LivePlayerEvent.failed));
+  }
+
+  void _onLiveEvent(LivePlayerEvent event) {
+    if (!_onYouTube || state.phase == PlaybackPhase.unavailable) return;
+    switch (event) {
+      case LivePlayerEvent.playing:
+        _onVideoShown();
+      case LivePlayerEvent.buffering:
+        _onBuffering(true);
+      case LivePlayerEvent.ended:
+        _unavailable(LiveIssue.ended);
+      case LivePlayerEvent.blocked:
+        _unavailable(LiveIssue.blocked);
+      case LivePlayerEvent.failed:
+        _onYouTubeFailed();
+    }
+  }
+
+  Future<void> _onYouTubeFailed() async {
     final channel = state.channel;
-    if (channel == null || _failedIndex == state.streamIndex) return;
-    if (state.phase == PlaybackPhase.offline) return;
-    _failedIndex = state.streamIndex;
-    _play(channel, state.streamIndex + 1);
+    if (!await ref.read(connectionProvider.notifier).check()) {
+      _live.stop();
+      state = PlaybackState(channel: channel, phase: PlaybackPhase.noInternet);
+      return;
+    }
+    if (state.channel?.id == channel?.id) _unavailable(LiveIssue.failed);
+  }
+
+  /// Shows why [channel], by default the current one, can't play.
+  void _unavailable(LiveIssue issue, [Channel? channel]) {
+    _startTimer?.cancel();
+    _live.stop();
+    state = PlaybackState(
+      channel: channel ?? state.channel,
+      phase: PlaybackPhase.unavailable,
+      issue: issue,
+    );
+  }
+
+  Future<void> _onStreamFailed() async {
+    final channel = state.channel;
+    final index = state.streamIndex;
+    if (channel == null || _failedIndex == index) return;
+    if (state.phase == PlaybackPhase.offline ||
+        state.phase == PlaybackPhase.noInternet) {
+      return;
+    }
+    _failedIndex = index;
+    _startTimer?.cancel();
+    if (!await ref.read(connectionProvider.notifier).check()) {
+      await _player.stop();
+      state = PlaybackState(
+          channel: channel,
+          phase: PlaybackPhase.noInternet,
+          streamIndex: index);
+      return;
+    }
+    // Still the same attempt: the user may have switched channel meanwhile.
+    if (state.channel?.id == channel.id && state.streamIndex == index) {
+      _play(channel, index + 1);
+    }
   }
 
   void _onVideoShown() {
@@ -150,6 +258,9 @@ class PlaybackController extends Notifier<PlaybackState> {
       phase: PlaybackPhase.playing,
       streamIndex: state.streamIndex,
     );
+    // YouTube stations come and go with live.json, so they stay out of the
+    // catalogue's history and offline list.
+    if (channel.isYouTube) return;
     ref.read(offlineChannelsProvider.notifier).set(channel.id, false);
     ref.read(historyProvider.notifier).add(channel.id);
   }
@@ -169,11 +280,18 @@ class PlaybackController extends Notifier<PlaybackState> {
   }
 
   /// The channel [step] places away in the same country's list, wrapping
-  /// around. With [skipOffline], channels known to be offline are skipped.
+  /// around; for a YouTube station, among the stations live now. With
+  /// [skipOffline], channels known to be offline are skipped.
   Future<Channel?> _neighbour(Channel from, int step,
       {bool skipOffline = false}) async {
-    final list =
-        await ref.read(catalogRepositoryProvider).getChannels(from.countryCode);
+    final live = ref.read(playableLiveChannelsProvider);
+    final list = !from.isYouTube
+        ? await ref
+            .read(catalogRepositoryProvider)
+            .getChannels(from.countryCode)
+        : live.any((c) => c.id == from.id)
+            ? live
+            : [from, ...live];
     if (list.length < 2) return null;
     final offline = skipOffline
         ? (ref.read(offlineChannelsProvider).value ?? const {})
@@ -216,10 +334,12 @@ class PlaybackController extends Notifier<PlaybackState> {
     _startTimer?.cancel();
     _nextTimer?.cancel();
     _player.stop();
+    _live.stop();
     state = const PlaybackState();
   }
 
-  void playOrPause() => _player.playOrPause();
+  void playOrPause() =>
+      _onYouTube ? _live.playOrPause() : _player.playOrPause();
 
   void setVolume(double volume) => _player.setVolume(volume.clamp(0, 100));
 

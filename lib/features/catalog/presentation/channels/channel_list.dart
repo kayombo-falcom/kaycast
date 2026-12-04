@@ -6,6 +6,7 @@ import '../../../../shared/widgets/message_view.dart';
 import '../../../../shared/widgets/search_box.dart';
 import '../../../../shared/widgets/selectable_row.dart';
 import '../../../../shared/widgets/smooth_scroll_controller.dart';
+import '../../../player/presentation/widgets/now_playing_indicator.dart';
 import '../catalog_providers.dart';
 import 'channel_list_header.dart';
 
@@ -63,6 +64,7 @@ class _ChannelListState extends ConsumerState<ChannelList> {
                             ? null
                             : c.categories.join(', '),
                         selected: selected?.id == c.id,
+                        trailing: NowPlayingIndicator(channelId: c.id),
                         onPressed: () => ref
                             .read(selectedChannelProvider.notifier)
                             .select(c),

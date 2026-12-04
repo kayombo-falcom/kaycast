@@ -15,6 +15,8 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          # Same as local development. Flutter 3.50 needs window_manager 0.7.
+          flutter-version: 3.47.0
           cache: true
 
       - name: Generate runner and packages (first setup only)
@@ -24,7 +26,7 @@ jobs:
             flutter create --org com.kaycast --project-name kaycast --platforms=windows .
           }
           if (-not (Select-String -Path pubspec.yaml -Pattern '^\s+media_kit:' -Quiet)) {
-            flutter pub add fluent_ui window_manager media_kit media_kit_video media_kit_libs_windows_video flutter_riverpod dio drift sqlite3_flutter_libs path_provider shared_preferences logger
+            flutter pub add fluent_ui window_manager media_kit media_kit_video media_kit_libs_windows_video flutter_riverpod dio drift sqlite3_flutter_libs path_provider shared_preferences logger webview_windows url_launcher
             flutter pub add --dev flutter_lints build_runner drift_dev mocktail msix
           }
 

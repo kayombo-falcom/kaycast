@@ -13,6 +13,7 @@ import '../../../shared/widgets/skeleton_list.dart';
 import '../../../shared/widgets/smooth_scroll_controller.dart';
 import '../../catalog/presentation/catalog_providers.dart';
 import '../../catalog/presentation/sidebar/country_code_badge.dart';
+import '../../player/presentation/widgets/now_playing_indicator.dart';
 import 'search_providers.dart';
 
 /// Search one country or all countries; results grouped by country.
@@ -147,7 +148,7 @@ class _SearchViewState extends ConsumerState<SearchView> {
                 if (options.query.trim().isEmpty && options.category == null) {
                   final total = allChannels?.length;
                   return EmptyState(
-                    icon: FluentIcons.search,
+                    icon: WindowsIcons.search,
                     title: 'Search every channel',
                     message: total == null
                         ? 'Type a channel name, category or country.'
@@ -161,7 +162,7 @@ class _SearchViewState extends ConsumerState<SearchView> {
                   final filtered =
                       options.category != null || options.workingOnly;
                   return EmptyState(
-                    icon: FluentIcons.search,
+                    icon: WindowsIcons.search,
                     title: query.isEmpty
                         ? 'No channels match'
                         : 'No channels match "$query"',
@@ -240,6 +241,7 @@ class _SearchViewState extends ConsumerState<SearchView> {
                             subtitle:
                                 c.categories.map(categoryLabel).join(', '),
                             selected: false,
+                            trailing: NowPlayingIndicator(channelId: c.id),
                             onPressed: () => watchChannel(ref, c),
                           ),
                         ),
@@ -268,7 +270,7 @@ class _SearchViewState extends ConsumerState<SearchView> {
                                 Text('Show ${groups.length - shown.length} '
                                     'more countries'),
                                 const SizedBox(width: 10),
-                                Icon(FluentIcons.chevron_down,
+                                Icon(WindowsIcons.chevron_down,
                                     size: 10, color: palette.muted),
                               ],
                             ),

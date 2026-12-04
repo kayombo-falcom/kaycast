@@ -82,9 +82,11 @@ class AppPalette {
     highlight: AppColors.brandLight,
   );
 
+  /// Cool blue-grey canvas with white surfaces on it, so cards and inputs
+  /// stand out instead of everything being white.
   static const AppPalette light = AppPalette(
-    background: AppColors.white,
-    surface: Color(0xFFEEF2F8),
+    background: Color(0xFFF2F5FA),
+    surface: AppColors.white,
     text: AppColors.primary,
     muted: AppColors.slate,
     border: Color(0x1A0B1426),
@@ -135,13 +137,27 @@ class AppTheme {
     resources: const ResourceDictionary.light(
       textFillColorPrimary: AppColors.primary,
       textFillColorSecondary: AppColors.slate,
-      solidBackgroundFillColorBase: AppColors.white,
+      solidBackgroundFillColorBase: Color(0xFFF2F5FA),
       cardBackgroundFillColorDefault: AppColors.white,
       cardStrokeColorDefault: Color(0x1A0B1426),
       dividerStrokeColorDefault: Color(0x1A0B1426),
       controlStrokeColorDefault: Color(0x1A0B1426),
     ),
   );
+
+  /// Segoe UI for text; Montserrat, the logo's font, for headings.
+  static Typography _typography(Brightness brightness, AppPalette palette) {
+    final base =
+        Typography.fromBrightness(brightness: brightness, color: palette.text);
+    TextStyle? heading(TextStyle? style) =>
+        style?.copyWith(fontFamily: 'Montserrat', fontWeight: FontWeight.w800);
+    return base.merge(Typography.raw(
+      display: heading(base.display),
+      titleLarge: heading(base.titleLarge),
+      title: heading(base.title),
+      subtitle: heading(base.subtitle)?.copyWith(fontWeight: FontWeight.w700),
+    ));
+  }
 
   static FluentThemeData _build(
     Brightness brightness,
@@ -166,8 +182,7 @@ class AppTheme {
       micaBackgroundColor: palette.background,
       cardColor: palette.surface,
       menuColor: palette.surface,
-      typography: Typography.fromBrightness(
-          brightness: brightness, color: palette.text),
+      typography: _typography(brightness, palette),
       resources: resources,
       buttonTheme: ButtonThemeData(
         defaultButtonStyle: ButtonStyle(

@@ -1,19 +1,24 @@
 import 'package:fluent_ui/fluent_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../shared/widgets/logo_tile_color.dart';
 import '../../../catalog/domain/entities.dart';
+import '../../../player/presentation/player_providers.dart';
+import '../../../player/presentation/widgets/now_playing_indicator.dart';
 import '../../../search/presentation/search_providers.dart';
 import 'live_badge.dart';
 
-/// A channel in the Home grid: large logo tile with a LIVE or Offline
-/// badge, then the name and categories.
-class ChannelCard extends StatelessWidget {
+/// A channel in the Home grid: large logo tile, coloured to suit the logo,
+/// with a LIVE, Offline or Playing badge, then the name and categories.
+class ChannelCard extends ConsumerWidget {
   const ChannelCard({
     super.key,
     required this.channel,
     required this.offline,
     required this.favorite,
     required this.onPressed,
+    this.caption,
   });
 
   final Channel channel;
@@ -21,11 +26,18 @@ class ChannelCard extends StatelessWidget {
   final bool favorite;
   final VoidCallback onPressed;
 
+  /// Replaces the categories line, for example a YouTube station's show.
+  final String? caption;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final palette = AppPalette.of(context);
     final typography = FluentTheme.of(context).typography;
     final logo = channel.logoUrl;
+    final logoWidth = (200 * MediaQuery.devicePixelRatioOf(context)).round();
+    final tile = logoTileColor(context, ref, logo, logoWidth);
+    final playing =
+        ref.watch(playbackProvider.select((p) => p.channel?.id == channel.id));
     final letter = Text(
       channel.name.isEmpty ? '?' : channel.name.characters.first.toUpperCase(),
       style: typography.title?.copyWith(color: palette.muted),
@@ -46,11 +58,11 @@ class ChannelCard extends StatelessWidget {
                   duration: kAppTransition,
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: palette.surface,
+                    color: tile,
                     borderRadius: BorderRadius.circular(AppRadius.panel),
                     border: Border.all(
                       width: 2,
-                      color: states.contains(WidgetState.hovered)
+                      color: playing || states.contains(WidgetState.hovered)
                           ? palette.highlight
                           : palette.border,
                     ),
@@ -65,22 +77,24 @@ class ChannelCard extends StatelessWidget {
                             : Image.network(
                                 logo,
                                 fit: BoxFit.contain,
-                                cacheWidth: (200 *
-                                        MediaQuery.devicePixelRatioOf(context))
-                                    .round(),
+                                cacheWidth: logoWidth,
                                 errorBuilder: (_, __, ___) => letter,
                               ),
                       ),
                       Positioned(
                         top: -12,
                         left: -12,
-                        child: LiveBadge(offline: offline),
+                        child: NowPlayingIndicator(
+                          channelId: channel.id,
+                          badge: true,
+                          fallback: LiveBadge(offline: offline),
+                        ),
                       ),
                       if (favorite)
                         Positioned(
                           top: -12,
                           right: -12,
-                          child: Icon(FluentIcons.favorite_star_fill,
+                          child: Icon(WindowsIcons.favorite_star_fill,
                               size: 14, color: palette.highlight),
                         ),
                     ],
@@ -95,11 +109,12 @@ class ChannelCard extends StatelessWidget {
                 style: typography.bodyStrong,
               ),
               Text(
-                offline
-                    ? 'Offline right now'
-                    : channel.categories.isEmpty
-                        ? ' '
-                        : channel.categories.map(categoryLabel).join(', '),
+                caption ??
+                    (offline
+                        ? 'Offline right now'
+                        : channel.categories.isEmpty
+                            ? ' '
+                            : channel.categories.map(categoryLabel).join(', ')),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: typography.caption?.copyWith(color: palette.muted),

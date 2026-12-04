@@ -9,6 +9,7 @@ environment:
 # Packages are added by tool/setup.ps1 with `flutter pub add`,
 # so every developer gets the latest compatible versions.
 dependencies:
+  country_flags: ^4.1.2
   dio: ^5.11.1
   drift: ^2.35.4
   fluent_ui: ^4.18.1
@@ -23,6 +24,8 @@ dependencies:
   path_provider: ^2.1.6
   shared_preferences: ^2.5.6
   sqlite3_flutter_libs: ^0.6.0+eol
+  url_launcher: ^6.3.3
+  webview_windows: ^0.4.0
   window_manager: ^0.6.0
 
 dev_dependencies:
@@ -39,3 +42,24 @@ flutter:
   assets:
     - assets/icons/
     - assets/brand/splash/
+  # Headings, as in the logo. Licence: assets/fonts/OFL.txt
+  fonts:
+    - family: Montserrat
+      fonts:
+        - asset: assets/fonts/Montserrat-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Montserrat-ExtraBold.ttf
+          weight: 800
+
+# Windows installer: `dart run msix:create` (add --store for the Microsoft
+# Store, which signs it and fills in the identity values from Partner Center).
+msix_config:
+  display_name: KayCast
+  publisher_display_name: Hirorims Kayombo
+  identity_name: HirorimsKayombo.KayCast
+  msix_version: 0.1.0.0
+  description: Live TV from around the world, for Windows.
+  logo_path: assets/brand/icons/kaycast-app-icon-512.png
+  capabilities: internetClient
+  languages: en-us
+  install_certificate: false

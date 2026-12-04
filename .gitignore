@@ -40,3 +40,5 @@ CLAUDE.md
 # Secrets
 .env
 *.pfx
+# Widget Preview related
+.widget_preview/
