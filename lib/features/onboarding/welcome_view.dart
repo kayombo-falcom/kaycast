@@ -47,8 +47,8 @@ class WelcomeView extends ConsumerWidget {
               if (suggested != null) ...[
                 HoverButton(
                   onPressed: () => ref
-                      .read(selectedCountryProvider.notifier)
-                      .select(suggested.code),
+                      .read(homeCountryProvider.notifier)
+                      .set(suggested.code),
                   builder: (context, states) => FocusBorder(
                     focused: states.contains(WidgetState.focused),
                     child: AnimatedContainer(
@@ -87,12 +87,12 @@ class WelcomeView extends ConsumerWidget {
                 ),
                 const SizedBox(height: 12),
                 HyperlinkButton(
-                  onPressed: () => showCountryPicker(context),
+                  onPressed: () => showCountryPicker(context, home: true),
                   child: const Text('Choose another country'),
                 ),
               ] else
                 FilledButton(
-                  onPressed: () => showCountryPicker(context),
+                  onPressed: () => showCountryPicker(context, home: true),
                   child: const Text('Choose a country'),
                 ),
               const SizedBox(height: 24),

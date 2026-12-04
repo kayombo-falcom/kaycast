@@ -19,6 +19,11 @@ class Favorites extends AsyncNotifier<List<String>> {
         add ? [channelId, ...current] : ([...current]..remove(channelId)));
     await ref.read(libraryStoreProvider).setFavorite(channelId, add);
   }
+
+  Future<void> clear() async {
+    state = const AsyncData([]);
+    await ref.read(libraryStoreProvider).clearFavorites();
+  }
 }
 
 final favoritesProvider =

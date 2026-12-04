@@ -29,14 +29,14 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
     super.dispose();
   }
 
-  Future<void> _clearHistory() async {
+  /// Asks before running [clear], which can't be undone.
+  Future<void> _confirmClear(
+      String title, String message, Future<void> Function() clear) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => ContentDialog(
-        title: const Text('Clear watch history?'),
-        content: const Text(
-            'Recently watched and Continue watching will be emptied. '
-            'Favorites stay.'),
+        title: Text(title),
+        content: Text(message),
         actions: [
           Button(
             onPressed: () => Navigator.of(context).pop(false),
@@ -49,14 +49,14 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
         ],
       ),
     );
-    if (confirmed ?? false) await ref.read(historyProvider.notifier).clear();
+    if (confirmed ?? false) await clear();
   }
 
   @override
   Widget build(BuildContext context) {
     final typography = FluentTheme.of(context).typography;
     final themeMode = ref.watch(themeModeProvider);
-    final code = ref.watch(selectedCountryProvider);
+    final code = ref.watch(homeCountryProvider);
     final country = ref
         .watch(countriesProvider)
         .value
@@ -64,6 +64,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
         .firstOrNull;
     final updated = ref.watch(lastUpdatedProvider).value;
     final watched = ref.watch(historyProvider).value?.length ?? 0;
+    final favorites = ref.watch(favoritesProvider).value?.length ?? 0;
 
     return ListView(
       controller: _scroll,
@@ -97,9 +98,11 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
         _Section(title: 'Channels', rows: [
           _Row(
             label: 'Home country',
-            detail: country?.name ?? 'Not chosen yet',
+            detail: country == null
+                ? 'Not chosen yet'
+                : 'KayCast opens with channels from ${country.name}.',
             action: Button(
-              onPressed: () => showCountryPicker(context),
+              onPressed: () => showCountryPicker(context, home: true),
               child: const Text('Change'),
             ),
           ),
@@ -111,18 +114,42 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
             action: const RefreshButton(),
           ),
         ]),
-        _Section(title: 'Your data', rows: [
-          _Row(
-            label: 'Watch history',
-            detail: watched == 0
-                ? 'Empty. Favorites and history stay on this PC.'
-                : '$watched channels. Favorites and history stay on this PC.',
-            action: Button(
-              onPressed: watched == 0 ? null : _clearHistory,
-              child: const Text('Clear history'),
+        _Section(
+          title: 'Your data',
+          note: 'Your favorites and watch history are saved only on this PC.',
+          rows: [
+            _Row(
+              label: 'Watch history',
+              detail: watched == 0 ? 'Empty' : '$watched channels watched',
+              action: Button(
+                onPressed: watched == 0
+                    ? null
+                    : () => _confirmClear(
+                          'Clear watch history?',
+                          'Recently watched and Continue watching will be '
+                              'emptied. Favorites stay.',
+                          ref.read(historyProvider.notifier).clear,
+                        ),
+                child: const Text('Clear'),
+              ),
             ),
-          ),
-        ]),
+            _Row(
+              label: 'Favorites',
+              detail: favorites == 0 ? 'Empty' : '$favorites favorites',
+              action: Button(
+                onPressed: favorites == 0
+                    ? null
+                    : () => _confirmClear(
+                          'Clear favorites?',
+                          'All $favorites favorites will be removed. '
+                              'Watch history stays.',
+                          ref.read(favoritesProvider.notifier).clear,
+                        ),
+                child: const Text('Clear'),
+              ),
+            ),
+          ],
+        ),
         _Section(title: 'Help', rows: [
           _Row(
             label: 'Send feedback',
@@ -153,17 +180,19 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
   }
 }
 
-/// A titled card of setting rows.
+/// A titled card of setting rows, with an optional [note] under the title.
 class _Section extends StatelessWidget {
-  const _Section({required this.title, required this.rows});
+  const _Section({required this.title, required this.rows, this.note});
 
   final String title;
+  final String? note;
   final List<_Row> rows;
 
   @override
   Widget build(BuildContext context) {
     final typography = FluentTheme.of(context).typography;
     final palette = AppPalette.of(context);
+    final note = this.note;
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),
       child: Column(
@@ -171,6 +200,11 @@ class _Section extends StatelessWidget {
         children: [
           Text(title,
               style: typography.bodyStrong?.copyWith(color: palette.muted)),
+          if (note != null) ...[
+            const SizedBox(height: 2),
+            Text(note,
+                style: typography.caption?.copyWith(color: palette.muted)),
+          ],
           const SizedBox(height: 8),
           Container(
             decoration: BoxDecoration(

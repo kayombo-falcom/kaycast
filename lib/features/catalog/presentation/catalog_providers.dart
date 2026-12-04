@@ -64,10 +64,9 @@ final lastUpdatedProvider = FutureProvider<DateTime?>(
   (ref) => ref.watch(catalogRepositoryProvider).lastUpdated(),
 );
 
-/// The country being browsed. Remembered for the next launch.
+/// The country being browsed. Watching a channel switches it to the
+/// channel's country.
 class SelectedCountry extends Notifier<String?> {
-  static const String settingKey = 'country';
-
   @override
   String? build() => null;
 
@@ -75,12 +74,34 @@ class SelectedCountry extends Notifier<String?> {
     if (code == state) return;
     state = code;
     ref.read(searchQueryProvider.notifier).set('');
-    ref.read(libraryStoreProvider).setSetting(settingKey, code);
   }
 }
 
 final selectedCountryProvider =
     NotifierProvider<SelectedCountry, String?>(SelectedCountry.new);
+
+/// The country KayCast opens with. Only the user changes it, on first run
+/// or in Settings; browsing other countries leaves it as it is.
+class HomeCountry extends Notifier<String?> {
+  static const String settingKey = 'country';
+
+  @override
+  String? build() => null;
+
+  /// Opens the saved home country at launch.
+  void restore(String code) {
+    state = code;
+    ref.read(selectedCountryProvider.notifier).select(code);
+  }
+
+  void set(String code) {
+    restore(code);
+    ref.read(libraryStoreProvider).setSetting(settingKey, code);
+  }
+}
+
+final homeCountryProvider =
+    NotifierProvider<HomeCountry, String?>(HomeCountry.new);
 
 class SearchQuery extends Notifier<String> {
   @override
