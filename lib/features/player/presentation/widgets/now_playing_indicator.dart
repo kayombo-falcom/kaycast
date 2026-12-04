@@ -14,17 +14,22 @@ class NowPlayingIndicator extends ConsumerWidget {
     super.key,
     required this.channelId,
     this.fallback = const SizedBox.shrink(),
+    this.badge = false,
   });
 
   final String channelId;
   final Widget fallback;
+
+  /// In a pill, to sit over a channel's logo.
+  final bool badge;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final playback = ref.watch(playbackProvider);
     if (playback.channel?.id != channelId) return fallback;
 
-    final color = AppPalette.of(context).highlight;
+    final palette = AppPalette.of(context);
+    final color = palette.highlight;
     final player = ref.watch(playerProvider);
     final Widget? mark = switch (playback.phase) {
       PlaybackPhase.connecting ||
@@ -42,7 +47,7 @@ class NowPlayingIndicator extends ConsumerWidget {
     };
     if (mark == null) return fallback;
 
-    return Row(
+    final label = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         ExcludeSemantics(child: mark),
@@ -55,6 +60,16 @@ class NowPlayingIndicator extends ConsumerWidget {
               ?.copyWith(color: color, fontWeight: FontWeight.w600),
         ),
       ],
+    );
+    if (!badge) return label;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: palette.surface,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        border: Border.all(color: color),
+      ),
+      child: label,
     );
   }
 }

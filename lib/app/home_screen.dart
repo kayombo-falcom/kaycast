@@ -2,7 +2,6 @@ import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../features/catalog/presentation/country_picker_dialog.dart';
 import '../features/home/presentation/home_view.dart';
 import '../features/library/presentation/channel_collection_view.dart';
 import '../features/player/presentation/player_providers.dart';
@@ -19,7 +18,7 @@ import 'widgets/top_bar.dart';
 /// The app shell: title bar, sidebar menu and the current screen. Full
 /// screen shows only the player.
 ///
-/// Keys: Ctrl+K choose a country, Ctrl+F search.
+/// Keys: Ctrl+F search.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -42,8 +41,6 @@ class HomeScreen extends ConsumerWidget {
 
     return CallbackShortcuts(
       bindings: {
-        const SingleActivator(LogicalKeyboardKey.keyK, control: true): () =>
-            showCountryPicker(context),
         const SingleActivator(LogicalKeyboardKey.keyF, control: true): () =>
             nav.show(AppView.search),
       },

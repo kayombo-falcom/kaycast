@@ -14,7 +14,7 @@ import '../domain/entities.dart';
 import 'catalog_providers.dart';
 import 'sidebar/country_code_badge.dart';
 
-/// Opens the country picker (Ctrl+K). Choosing a country shows its
+/// Opens the country picker. Choosing a country shows its
 /// channels on Home. With [home], it sets the home country instead.
 Future<void> showCountryPicker(BuildContext context, {bool home = false}) =>
     showDialog<void>(
@@ -100,7 +100,7 @@ class _PickerState extends ConsumerState<_Picker> {
       children: [
         SearchBox(
           autofocus: true,
-          placeholder: 'Type a country name or code, like Kenya or KE',
+          placeholder: 'Type a country name or code, like Tanzania or TZ',
           onChanged: (v) => setState(() => _query = v),
           onSubmitted: (_) {
             final first = _filter(countries.value ?? const []).firstOrNull;

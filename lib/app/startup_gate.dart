@@ -46,6 +46,9 @@ class _StartupGateState extends ConsumerState<StartupGate> {
     ref
         .read(themeModeProvider.notifier)
         .restore(await store.setting(AppThemeMode.settingKey));
+    ref
+        .read(collectionTilesProvider.notifier)
+        .restore(await store.setting(CollectionTiles.settingKey));
     final countries = await ref.read(countriesProvider.future);
     final saved = await store.setting(HomeCountry.settingKey);
     if (saved != null && countries.any((c) => c.code == saved)) {

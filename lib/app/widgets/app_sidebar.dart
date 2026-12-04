@@ -86,7 +86,7 @@ class AppSidebar extends ConsumerWidget {
                 child: SelectableRow(
                   leading:
                       Icon(FluentIcons.globe, size: 16, color: palette.muted),
-                  title: 'All countries (Ctrl+K)',
+                  title: 'All countries',
                   selected: false,
                   onPressed: () => showCountryPicker(context),
                 ),

@@ -43,11 +43,11 @@ class _HomeViewState extends ConsumerState<HomeView> {
     super.dispose();
   }
 
+  /// Opens Search with the typed text carried over.
   void _searchAllCountries() {
-    ref
-        .read(searchOptionsProvider.notifier)
-        .start(ref.read(searchQueryProvider), allCountries: true);
+    final query = ref.read(searchQueryProvider);
     ref.read(currentViewProvider.notifier).show(AppView.search);
+    ref.read(searchOptionsProvider.notifier).start(query, allCountries: true);
   }
 
   @override
@@ -264,7 +264,7 @@ class _TopRow extends ConsumerWidget {
           child: const Text('All countries'),
         ),
         Tooltip(
-          message: 'Change country (Ctrl+K)',
+          message: 'Change country',
           child: Button(
             onPressed: () => showCountryPicker(context),
             child: Padding(

@@ -6,6 +6,7 @@ import '../../../../app/theme.dart';
 import '../../../catalog/domain/entities.dart';
 import '../../../library/presentation/library_providers.dart';
 import '../../../player/presentation/player_providers.dart';
+import '../../../player/presentation/widgets/now_playing_indicator.dart';
 import '../../../search/presentation/search_providers.dart';
 import 'live_badge.dart';
 
@@ -49,7 +50,7 @@ class HomeHero extends ConsumerWidget {
           child: AnimatedContainer(
             duration: kAppTransition,
             decoration: BoxDecoration(
-              color: palette.surface,
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(AppRadius.panel),
               border: Border.all(
                 width: 2,
@@ -88,18 +89,22 @@ class HomeHero extends ConsumerWidget {
                     ),
                   ),
                 Center(
-                  child: AnimatedScale(
-                    duration: kAppTransition,
-                    scale: states.contains(WidgetState.hovered) ? 1.08 : 1,
-                    child: Container(
-                      width: 68,
-                      height: 68,
-                      decoration: BoxDecoration(
-                        color: palette.highlight.withValues(alpha: 0.9),
-                        shape: BoxShape.circle,
+                  child: NowPlayingIndicator(
+                    channelId: channel.id,
+                    badge: true,
+                    fallback: AnimatedScale(
+                      duration: kAppTransition,
+                      scale: states.contains(WidgetState.hovered) ? 1.08 : 1,
+                      child: Container(
+                        width: 68,
+                        height: 68,
+                        decoration: BoxDecoration(
+                          color: palette.highlight.withValues(alpha: 0.9),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(FluentIcons.play_solid,
+                            size: 24, color: AppColors.white),
                       ),
-                      child: const Icon(FluentIcons.play_solid,
-                          size: 24, color: AppColors.white),
                     ),
                   ),
                 ),
@@ -130,7 +135,7 @@ class HomeHero extends ConsumerWidget {
               height: 56,
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: AppColors.white,
+                color: AppColors.surface,
                 borderRadius: BorderRadius.circular(AppRadius.panel),
                 border: Border.all(color: palette.border),
               ),
@@ -246,7 +251,7 @@ class _Logo extends StatelessWidget {
         style: TextStyle(
           fontSize: fallbackSize,
           fontWeight: FontWeight.w800,
-          color: AppColors.slate,
+          color: AppColors.accent,
         ),
       ),
     );

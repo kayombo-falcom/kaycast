@@ -1,7 +1,5 @@
 import 'package:fluent_ui/fluent_ui.dart';
 
-import '../../app/theme.dart';
-
 /// A [ScrollController] whose mouse wheel glides instead of jumping.
 /// Dragging and the scrollbar behave as usual.
 class SmoothScrollController extends ScrollController {
@@ -32,6 +30,9 @@ class _SmoothScrollPosition extends ScrollPositionWithSingleContext {
     super.debugLabel,
   });
 
+  /// Long enough for the wheel to feel soft, short enough to keep up.
+  static const _glide = Duration(milliseconds: 380);
+
   /// Where the current glide ends, so quick wheel turns add up.
   double? _target;
 
@@ -42,7 +43,7 @@ class _SmoothScrollPosition extends ScrollPositionWithSingleContext {
         .toDouble();
     if (target == pixels) return;
     _target = target;
-    animateTo(target, duration: kAppTransition, curve: Curves.easeOutCubic)
+    animateTo(target, duration: _glide, curve: Curves.easeOutQuart)
         .whenComplete(() {
       if (_target == target) _target = null;
     });

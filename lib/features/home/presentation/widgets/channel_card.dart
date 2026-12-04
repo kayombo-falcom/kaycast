@@ -29,7 +29,7 @@ class ChannelCard extends StatelessWidget {
     final logo = channel.logoUrl;
     final letter = Text(
       channel.name.isEmpty ? '?' : channel.name.characters.first.toUpperCase(),
-      style: typography.title?.copyWith(color: palette.muted),
+      style: typography.title?.copyWith(color: AppColors.accent),
     );
 
     return HoverButton(
@@ -47,7 +47,7 @@ class ChannelCard extends StatelessWidget {
                   duration: kAppTransition,
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: palette.surface,
+                    color: AppColors.surface,
                     borderRadius: BorderRadius.circular(AppRadius.panel),
                     border: Border.all(
                       width: 2,
@@ -72,6 +72,10 @@ class ChannelCard extends StatelessWidget {
                                 errorBuilder: (_, __, ___) => letter,
                               ),
                       ),
+                      Center(
+                        child: NowPlayingIndicator(
+                            channelId: channel.id, badge: true),
+                      ),
                       Positioned(
                         top: -12,
                         left: -12,
@@ -95,18 +99,15 @@ class ChannelCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: typography.bodyStrong,
               ),
-              NowPlayingIndicator(
-                channelId: channel.id,
-                fallback: Text(
-                  offline
-                      ? 'Offline right now'
-                      : channel.categories.isEmpty
-                          ? ' '
-                          : channel.categories.map(categoryLabel).join(', '),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: typography.caption?.copyWith(color: palette.muted),
-                ),
+              Text(
+                offline
+                    ? 'Offline right now'
+                    : channel.categories.isEmpty
+                        ? ' '
+                        : channel.categories.map(categoryLabel).join(', '),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: typography.caption?.copyWith(color: palette.muted),
               ),
             ],
           ),

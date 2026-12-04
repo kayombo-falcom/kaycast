@@ -89,3 +89,22 @@ class OfflineChannels extends AsyncNotifier<Map<String, DateTime>> {
 final offlineChannelsProvider =
     AsyncNotifierProvider<OfflineChannels, Map<String, DateTime>>(
         OfflineChannels.new);
+
+/// Whether Favorites and Recently watched show tiles instead of a list.
+/// Remembered for the next launch.
+class CollectionTiles extends Notifier<bool> {
+  static const String settingKey = 'collection_tiles';
+
+  @override
+  bool build() => false;
+
+  void restore(String? saved) => state = saved == 'true';
+
+  void toggle() {
+    state = !state;
+    ref.read(libraryStoreProvider).setSetting(settingKey, '$state');
+  }
+}
+
+final collectionTilesProvider =
+    NotifierProvider<CollectionTiles, bool>(CollectionTiles.new);

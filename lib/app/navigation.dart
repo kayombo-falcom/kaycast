@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../features/catalog/domain/entities.dart';
 import '../features/catalog/presentation/catalog_providers.dart';
+import '../features/search/presentation/search_providers.dart';
 
 /// The screens of the app shell.
 enum AppView { home, search, favorites, recent, watching, settings }
@@ -18,11 +19,22 @@ class CurrentView extends Notifier<AppView> {
     if (view == AppView.watching && state != AppView.watching) {
       _beforeWatching = state;
     }
-    state = view;
+    _go(view);
   }
 
   /// Leaves Watching for the screen it was opened from.
-  void back() => state = _beforeWatching;
+  void back() => _go(_beforeWatching);
+
+  /// Every screen opens with empty search boxes.
+  void _go(AppView view) {
+    if (view != state) {
+      ref.read(searchQueryProvider.notifier).set('');
+      ref
+          .read(searchOptionsProvider.notifier)
+          .update(ref.read(searchOptionsProvider).copyWith(query: ''));
+    }
+    state = view;
+  }
 }
 
 final currentViewProvider =

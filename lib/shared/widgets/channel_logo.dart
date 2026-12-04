@@ -2,7 +2,8 @@ import 'package:fluent_ui/fluent_ui.dart';
 
 import '../../app/theme.dart';
 
-/// Channel logo on a soft tile, so light and dark logos both stay visible.
+/// Channel logo on a navy tile in both themes: most logos are made for dark
+/// backgrounds and vanish on light ones.
 /// Shows the first letter when there is no logo or it fails to load.
 class ChannelLogo extends StatelessWidget {
   const ChannelLogo({super.key, required this.name, this.url});
@@ -20,12 +21,12 @@ class ChannelLogo extends StatelessWidget {
       padding: const EdgeInsets.all(3),
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: palette.surface,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.small),
         border: Border.all(color: palette.border),
       ),
       child: logo == null
-          ? _letter(palette)
+          ? _letter()
           : Image.network(
               logo,
               fit: BoxFit.contain,
@@ -38,13 +39,14 @@ class ChannelLogo extends StatelessWidget {
                       duration: kAppTransition,
                       child: child,
                     ),
-              errorBuilder: (_, __, ___) => _letter(palette),
+              errorBuilder: (_, __, ___) => _letter(),
             ),
     );
   }
 
-  Widget _letter(AppPalette palette) => Text(
+  Widget _letter() => Text(
         name.isEmpty ? '?' : name.characters.first.toUpperCase(),
-        style: TextStyle(color: palette.muted, fontWeight: FontWeight.w600),
+        style: const TextStyle(
+            color: AppColors.accent, fontWeight: FontWeight.w600),
       );
 }
