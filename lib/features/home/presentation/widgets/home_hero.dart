@@ -5,6 +5,7 @@ import '../../../../app/navigation.dart';
 import '../../../../app/theme.dart';
 import '../../../catalog/domain/entities.dart';
 import '../../../library/presentation/library_providers.dart';
+import '../../../player/presentation/player_providers.dart';
 import '../../../search/presentation/search_providers.dart';
 import 'live_badge.dart';
 
@@ -35,6 +36,8 @@ class HomeHero extends ConsumerWidget {
       countryName,
       ...channel.categories.take(2).map(categoryLabel),
     ].join(' · ');
+    final playing =
+        ref.watch(playbackProvider.select((p) => p.channel?.id)) == channel.id;
     void watch() => watchChannel(ref, channel);
 
     final thumbnail = HoverButton(
@@ -162,14 +165,15 @@ class HomeHero extends ConsumerWidget {
           children: [
             FilledButton(
               onPressed: watch,
-              child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(FluentIcons.play_solid, size: 14),
-                    SizedBox(width: 10),
-                    Text('Watch live'),
+                    const Icon(FluentIcons.play_solid, size: 14),
+                    const SizedBox(width: 10),
+                    Text(playing ? 'Open player' : 'Watch live'),
                   ],
                 ),
               ),

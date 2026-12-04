@@ -11,11 +11,13 @@ class SelectableRow extends StatelessWidget {
     required this.selected,
     required this.onPressed,
     this.subtitle,
+    this.trailing,
   });
 
   final Widget leading;
   final String title;
   final String? subtitle;
+  final Widget? trailing;
   final bool selected;
   final VoidCallback onPressed;
 
@@ -24,6 +26,7 @@ class SelectableRow extends StatelessWidget {
     final typography = FluentTheme.of(context).typography;
     final palette = AppPalette.of(context);
     final subtitle = this.subtitle;
+    final trailing = this.trailing;
 
     return HoverButton(
       onPressed: onPressed,
@@ -66,6 +69,7 @@ class SelectableRow extends StatelessWidget {
                   ],
                 ),
               ),
+              if (trailing != null) ...[const SizedBox(width: 8), trailing],
             ],
           ),
         ),

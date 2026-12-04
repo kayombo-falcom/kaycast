@@ -8,6 +8,7 @@ import '../../../shared/widgets/selectable_row.dart';
 import '../../../shared/widgets/skeleton_list.dart';
 import '../../../shared/widgets/smooth_scroll_controller.dart';
 import '../../catalog/presentation/catalog_providers.dart';
+import '../../player/presentation/widgets/now_playing_indicator.dart';
 import 'library_providers.dart';
 
 /// Favorites or Recently watched: a list of channels from any country.
@@ -92,6 +93,7 @@ class _ChannelCollectionViewState extends ConsumerState<ChannelCollectionView> {
                             title: c.name,
                             subtitle: countries[c.countryCode]?.name,
                             selected: false,
+                            trailing: NowPlayingIndicator(channelId: c.id),
                             onPressed: () => watchChannel(ref, c),
                           );
                         },

@@ -2,6 +2,7 @@ import 'package:fluent_ui/fluent_ui.dart';
 
 import '../../../../app/theme.dart';
 import '../../../catalog/domain/entities.dart';
+import '../../../player/presentation/widgets/now_playing_indicator.dart';
 import '../../../search/presentation/search_providers.dart';
 import 'live_badge.dart';
 
@@ -94,15 +95,18 @@ class ChannelCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: typography.bodyStrong,
               ),
-              Text(
-                offline
-                    ? 'Offline right now'
-                    : channel.categories.isEmpty
-                        ? ' '
-                        : channel.categories.map(categoryLabel).join(', '),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: typography.caption?.copyWith(color: palette.muted),
+              NowPlayingIndicator(
+                channelId: channel.id,
+                fallback: Text(
+                  offline
+                      ? 'Offline right now'
+                      : channel.categories.isEmpty
+                          ? ' '
+                          : channel.categories.map(categoryLabel).join(', '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: typography.caption?.copyWith(color: palette.muted),
+                ),
               ),
             ],
           ),

@@ -13,6 +13,7 @@ import '../../../shared/widgets/skeleton_list.dart';
 import '../../../shared/widgets/smooth_scroll_controller.dart';
 import '../../catalog/presentation/catalog_providers.dart';
 import '../../catalog/presentation/sidebar/country_code_badge.dart';
+import '../../player/presentation/widgets/now_playing_indicator.dart';
 import 'search_providers.dart';
 
 /// Search one country or all countries; results grouped by country.
@@ -240,6 +241,7 @@ class _SearchViewState extends ConsumerState<SearchView> {
                             subtitle:
                                 c.categories.map(categoryLabel).join(', '),
                             selected: false,
+                            trailing: NowPlayingIndicator(channelId: c.id),
                             onPressed: () => watchChannel(ref, c),
                           ),
                         ),
