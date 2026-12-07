@@ -3,7 +3,7 @@
 ; 2. Open this file in Inno Setup and press Compile.
 
 #define AppName "KayCast"
-#define AppVersion "0.1.0"
+#define AppVersion "0.2.0"
 #define AppPublisher "Hirorims Kayombo"
 #define AppExe "kaycast.exe"
 #define BuildDir "..\build\windows\x64\runner\Release"
