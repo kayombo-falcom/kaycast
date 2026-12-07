@@ -34,12 +34,10 @@ final playableLiveChannelsProvider = Provider<List<Channel>>((ref) => [
         if (s.issue == null) s.toChannel(),
     ]);
 
-/// One line under a station's name: what's on, when it starts, or when it
-/// is usually live.
+/// One line under a station's name: what's on or when it starts.
 String liveCaption(LiveStation station) {
   String time(DateTime t) => '${_two(t.hour)}:${_two(t.minute)}';
   final startsAt = station.startsAt?.toLocal();
-  final usual = station.usualTime;
   return switch (station.status) {
     // Stations often start titles with a red dot or "LIVE:".
     LiveStatus.live => station.title
@@ -47,7 +45,6 @@ String liveCaption(LiveStation station) {
             .trim() ??
         'Live now',
     LiveStatus.upcoming when startsAt != null => 'Starts at ${time(startsAt)}',
-    _ when usual != null => 'Usually live around ${time(usual)}',
     _ => 'Not live right now',
   };
 }

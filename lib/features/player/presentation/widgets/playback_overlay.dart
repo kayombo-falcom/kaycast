@@ -227,7 +227,6 @@ class _Unavailable extends ConsumerWidget {
     final channel = playback.channel!;
     final name = channel.name;
     final controller = ref.read(playbackProvider.notifier);
-    final usual = ref.watch(liveStationProvider(channel.id))?.usualTime;
     final another = ref
         .watch(playableLiveChannelsProvider)
         .where((c) => c.id != channel.id)
@@ -242,9 +241,7 @@ class _Unavailable extends ConsumerWidget {
       LiveIssue.notLive => (
           WindowsIcons.t_v_monitor,
           "$name isn't live right now",
-          usual == null
-              ? "Check back later, or watch a station that's live now."
-              : 'It usually goes live around ${_time(usual)}.',
+          "Check back later, or watch a station that's live now.",
         ),
       LiveIssue.ended => (
           WindowsIcons.t_v_monitor,
@@ -323,9 +320,6 @@ class _Unavailable extends ConsumerWidget {
       ),
     );
   }
-
-  static String _time(DateTime time) =>
-      '${time.hour.toString().padLeft(2, '0')}:00';
 }
 
 /// Warning icon in a soft amber circle.

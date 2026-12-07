@@ -57,14 +57,12 @@ Check your setup with `flutter doctor`.
 git clone https://github.com/kayombo-falcom/kaycast.git
 cd kaycast
 
-# One-time setup: generates the Windows runner and installs packages
-powershell -ExecutionPolicy Bypass -File tool/setup.ps1
+# Install packages
+flutter pub get
 
 # Run the app
 flutter run -d windows
 ```
-
-After the first setup, commit `pubspec.yaml`, `pubspec.lock` and the `windows/` folder so everyone uses the same versions.
 
 ## Project structure
 
