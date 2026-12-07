@@ -1,5 +1,5 @@
-/// A TV station's YouTube channel and what it is streaming, as published in
-/// live.json. No Flutter or network code here.
+/// A TV station's YouTube channel, as listed in live.json, and what it is
+/// streaming. No Flutter or network code here.
 library;
 
 import '../../../core/constants/api_constants.dart';
@@ -37,22 +37,15 @@ class LiveStation {
     this.title,
     this.startsAt,
     this.embeddable = false,
-    this.usualHour,
   });
 
   factory LiveStation.fromJson(Map<String, dynamic> json) => LiveStation(
         id: json['id'] as String,
         name: json['name'] as String,
         channelId: json['channelId'] as String,
-        status:
-            LiveStatus.values.asNameMap()[json['status']] ?? LiveStatus.offline,
+        status: LiveStatus.offline,
         countryCode: json['country'] as String?,
         logoUrl: json['logo'] as String?,
-        videoId: json['videoId'] as String?,
-        title: json['title'] as String?,
-        startsAt: DateTime.tryParse(json['startsAt'] as String? ?? ''),
-        embeddable: json['embeddable'] as bool? ?? false,
-        usualHour: json['usualHour'] as int?,
       );
 
   /// Channel ids of YouTube stations start with this, so they never clash
@@ -74,9 +67,6 @@ class LiveStation {
   final DateTime? startsAt;
   final bool embeddable;
 
-  /// The hour of the day (UTC) the station is most often live, once known.
-  final int? usualHour;
-
   bool get isLive => status == LiveStatus.live;
 
   /// A frame from the live or upcoming video, which YouTube keeps fresh.
@@ -91,10 +81,6 @@ class LiveStation {
       : embeddable
           ? null
           : LiveIssue.blocked;
-
-  /// [usualHour] in the user's own time.
-  DateTime? get usualTime =>
-      usualHour == null ? null : DateTime.utc(2000, 1, 1, usualHour!).toLocal();
 
   /// For the player and lists; it has a stream only when it can play here.
   Channel toChannel() => Channel(
@@ -116,17 +102,9 @@ class LiveStation {
       );
 }
 
-/// live.json: the stations and when the list was made.
+/// The stations and when they were checked.
 class LiveList {
   const LiveList({required this.updated, required this.stations});
-
-  factory LiveList.fromJson(Map<String, dynamic> json) => LiveList(
-        updated: DateTime.parse(json['updated'] as String),
-        stations: [
-          for (final s in json['stations'] as List)
-            LiveStation.fromJson(s as Map<String, dynamic>),
-        ],
-      );
 
   final DateTime updated;
   final List<LiveStation> stations;

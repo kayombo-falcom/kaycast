@@ -53,6 +53,10 @@ add_subdirectory(${FLUTTER_MANAGED_DIR})
 add_subdirectory("runner")
 
 
+# webview_windows passes DEPENDS to add_custom_command(TARGET), which newer
+# CMake warns about; keep the old behaviour without the warning.
+set(CMAKE_POLICY_DEFAULT_CMP0175 OLD)
+
 # Generated plugin build rules, which manage building the plugins and adding
 # them to the application.
 include(flutter/generated_plugins.cmake)

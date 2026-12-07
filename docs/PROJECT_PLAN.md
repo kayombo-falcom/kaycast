@@ -54,8 +54,6 @@ KayCast always uses the **latest stable** versions of its tools and packages, ne
 
 ## 3. Libraries (pub.dev packages)
 
-Added by `tool/setup.ps1` with `flutter pub add`, so everyone gets the latest compatible versions.
-
 | Package | Type | Purpose |
 | --- | --- | --- |
 | `fluent_ui` | app | Windows 11 UI controls |
@@ -68,12 +66,9 @@ Added by `tool/setup.ps1` with `flutter pub add`, so everyone gets the latest co
 | `drift` | app | SQLite database |
 | `sqlite3_flutter_libs` | app | Native SQLite for Windows |
 | `path_provider` | app | App data folder for the database |
-| `shared_preferences` | app | Small settings (last country, volume) |
-| `logger` | app | Debug logging |
 | `flutter_lints` | dev | Lint rules |
 | `build_runner` | dev | Code generation |
 | `drift_dev` | dev | Generates database code |
-| `mocktail` | dev | Mocks for tests |
 | `msix` | dev | Microsoft Store package |
 
 ## 4. Services
