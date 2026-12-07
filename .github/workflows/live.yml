@@ -1,14 +1,13 @@
 name: YouTube Live
 
-# Publishes the station list (live.json) and the player page to GitHub Pages,
-# for the app's YouTube Live menu; the app checks which stations are live.
+# Publishes the page the app plays YouTube Live in to GitHub Pages.
 # Nothing is committed, so history stays clean.
 # Needs Settings > Pages > Source: GitHub Actions.
 
 on:
   push:
     branches: [main]
-    paths: [live/**, .github/workflows/live.yml]
+    paths: [live/player.html, .github/workflows/live.yml]
   workflow_dispatch:
 
 permissions:
@@ -30,10 +29,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: List the stations
+      - name: Collect the player page
         run: |
-          python3 live/check_live.py site/live.json \
-            "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/live.json"
+          mkdir site
           cp live/player.html site/
 
       - uses: actions/configure-pages@v5

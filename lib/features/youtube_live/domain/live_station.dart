@@ -1,4 +1,4 @@
-/// A TV station's YouTube channel, as listed in live.json, and what it is
+/// A TV station's YouTube channel, as listed in live/stations.json, and what it is
 /// streaming. No Flutter or network code here.
 library;
 

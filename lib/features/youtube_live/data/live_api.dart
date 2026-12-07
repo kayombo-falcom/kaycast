@@ -1,14 +1,14 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/services.dart';
 
-import '../../../core/constants/api_constants.dart';
 import '../../../core/errors/failure.dart';
 import '../domain/live_station.dart';
 
-/// Downloads the station list from live.json, then reads each station's
-/// /live page, the same page a viewer would open, to see what it is
-/// streaming. YouTube blocks these pages for servers, so this runs here.
+/// Reads the stations in live/stations.json, which ships with the app, and
+/// each station's /live page, the same page a viewer would open, to see what
+/// it is streaming. YouTube blocks these pages for servers, so this runs here.
 class LiveApi {
   LiveApi(this._dio);
 
@@ -35,17 +35,12 @@ class LiveApi {
   static final _upcoming = RegExp(r'"upcomingEventData":\{"startTime":"(\d+)"');
 
   Future<LiveList> list() async {
-    final List<LiveStation> stations;
-    try {
-      final response = await _dio.get<Map<String, dynamic>>(
-          '${ApiConstants.liveBaseUrl}${ApiConstants.liveList}');
-      stations = [
-        for (final s in response.data!['stations'] as List)
-          LiveStation.fromJson(s as Map<String, dynamic>),
-      ];
-    } on DioException catch (e) {
-      throw Failure('Could not load the YouTube Live list. (${e.type.name})');
-    }
+    final stations = [
+      for (final s
+          in jsonDecode(await rootBundle.loadString('live/stations.json'))
+              as List)
+        LiveStation.fromJson(s as Map<String, dynamic>),
+    ];
 
     final checked = await Future.wait(stations.map(_check));
     // Most pages unreadable means YouTube or the connection failed, not
@@ -83,7 +78,10 @@ class LiveApi {
     final upcoming = _upcoming.firstMatch(page);
     final status = upcoming != null && page.contains('"isUpcoming":true')
         ? LiveStatus.upcoming
-        : page.contains('"isLive":true')
+        // A scheduled stream that never started also says isLive, but
+        // can't be played.
+        : page.contains('"isLive":true') &&
+                page.contains('"playabilityStatus":{"status":"OK"')
             ? LiveStatus.live
             : LiveStatus.offline;
     if (status == LiveStatus.offline) return station;

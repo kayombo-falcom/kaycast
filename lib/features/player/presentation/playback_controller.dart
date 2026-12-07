@@ -258,8 +258,8 @@ class PlaybackController extends Notifier<PlaybackState> {
       phase: PlaybackPhase.playing,
       streamIndex: state.streamIndex,
     );
-    // YouTube stations come and go with live.json, so they stay out of the
-    // catalogue's history and offline list.
+    // YouTube stations come and go with the station list, so they stay out of
+    // the catalogue's history and offline list.
     if (channel.isYouTube) return;
     ref.read(offlineChannelsProvider.notifier).set(channel.id, false);
     ref.read(historyProvider.notifier).add(channel.id);
