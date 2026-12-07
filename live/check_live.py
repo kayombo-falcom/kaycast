@@ -30,6 +30,8 @@ MIN_SIGHTINGS = 3
 MAX_SIGHTINGS = 400
 
 CANONICAL = re.compile(r'<link rel="canonical" href="https://www\.youtube\.com/watch\?v=([\w-]{11})"')
+CHANNEL_PAGE = re.compile(r'<link rel="canonical" href="https://www\.youtube\.com/channel/UC[\w-]{22}"')
+PAGE_TITLE = re.compile(r"<title>([^<]*)")
 TITLE = re.compile(r'"videoDetails":\{"videoId":"[\w-]{11}","title":"((?:[^"\\]|\\.)*)"')
 OWNER = re.compile(r'"videoDetails":\{.*?"channelId":"(UC[\w-]{22})"')
 UPCOMING = re.compile(r'"upcomingEventData":\{"startTime":"(\d+)"')
@@ -52,13 +54,24 @@ def load_previous(url):
         return {}
 
 
+def describe(page):
+    """What YouTube sent instead of a channel or video page, for the log."""
+    title = PAGE_TITLE.search(page)
+    hints = [word for word in ("consent", "not a bot", "captcha", "unusual traffic") if word in page.lower()]
+    return f"unexpected page: {title.group(1) if title else 'no title'}, {len(page)} bytes, hints {hints}"
+
+
 def check(station):
     """The station's live or upcoming video, from its /live page."""
     page = fetch(f"https://www.youtube.com/channel/{station['channelId']}/live")
     canonical = CANONICAL.search(page)
     owner = OWNER.search(page)
     # Without a live or scheduled video, /live shows the channel page.
-    if not canonical or not owner or owner.group(1) != station["channelId"]:
+    if not canonical:
+        if CHANNEL_PAGE.search(page):
+            return {"status": "offline"}
+        raise ValueError(describe(page))
+    if not owner or owner.group(1) != station["channelId"]:
         return {"status": "offline"}
 
     title = TITLE.search(page)
@@ -93,13 +106,17 @@ def main(output, previous_url=None):
     previous = load_previous(previous_url)
     now = datetime.now(timezone.utc)
     stations = []
+    failed = 0
     for station in json.loads(STATIONS.read_text(encoding="utf-8")):
         before = previous.get(station["id"], {})
+        if before.get("channelId") != station["channelId"]:
+            before = {}  # A new channel: its logo and hours start over.
         try:
             state = check(station)
             station_logo = logo(station, before)
         except Exception as error:  # One bad station must not stop the rest.
             print(f"{station['name']}: {error}")
+            failed += 1
             state, station_logo = {"status": "offline"}, before.get("logo")
 
         counts = before.get("hourCounts") or [0] * 24
@@ -116,6 +133,11 @@ def main(output, previous_url=None):
             "hourCounts": counts,
         })
         print(f"{station['name']}: {state['status']}")
+
+    # Most pages unreadable means YouTube blocked or changed the pages, not
+    # that everyone went off air: fail, so the last good list stays online.
+    if failed > len(stations) // 2:
+        sys.exit(f"{failed} of {len(stations)} stations could not be read; not publishing.")
 
     Path(output).parent.mkdir(parents=True, exist_ok=True)
     Path(output).write_text(
