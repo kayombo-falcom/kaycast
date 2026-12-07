@@ -1,8 +1,11 @@
+import 'dart:async';
 import 'dart:ui' show ImageFilter;
 
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/errors/failure.dart';
+import '../core/network/connection.dart';
 import '../features/catalog/presentation/catalog_providers.dart';
 import '../features/library/presentation/library_providers.dart';
 import '../features/settings/presentation/theme_mode_provider.dart';
@@ -49,25 +52,42 @@ class _StartupGateState extends ConsumerState<StartupGate> {
     ref
         .read(collectionTilesProvider.notifier)
         .restore(await store.setting(CollectionTiles.settingKey));
-    final countries = await ref.read(countriesProvider.future);
+    final countries = await Future.any(
+        [ref.read(countriesProvider.future), _failWhenOffline()]);
     final saved = await store.setting(HomeCountry.settingKey);
     if (saved != null && countries.any((c) => c.code == saved)) {
       ref.read(homeCountryProvider.notifier).restore(saved);
     }
   }
 
+  /// Fails as soon as the internet turns out to be unreachable, so a first
+  /// start without saved channels doesn't wait for the download to time out.
+  Future<Never> _failWhenOffline() async {
+    if (!await ref.read(connectionProvider.notifier).check()) {
+      throw const Failure('No internet connection.');
+    }
+    return Completer<Never>().future;
+  }
+
+  void _retry() {
+    ref.invalidate(countriesProvider);
+    _start();
+  }
+
   @override
   Widget build(BuildContext context) {
+    // Offline, the connection is checked again every few seconds; carry on
+    // by itself once it is back.
+    ref.listen<bool>(connectionProvider, (_, online) {
+      if (online && _error != null) _retry();
+    });
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 400),
       child: _ready
           ? const HomeScreen()
           : _Splash(
               error: _error,
-              onRetry: () {
-                ref.invalidate(countriesProvider);
-                _start();
-              },
+              onRetry: _retry,
             ),
     );
   }
