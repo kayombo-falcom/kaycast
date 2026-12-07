@@ -109,6 +109,8 @@ def main(output, previous_url=None):
     failed = 0
     for station in json.loads(STATIONS.read_text(encoding="utf-8")):
         before = previous.get(station["id"], {})
+        if before.get("channelId") != station["channelId"]:
+            before = {}  # A new channel: its logo and hours start over.
         try:
             state = check(station)
             station_logo = logo(station, before)
