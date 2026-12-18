@@ -9,6 +9,8 @@ import '../../catalog/presentation/country_picker_dialog.dart';
 import '../../catalog/presentation/sidebar/refresh_button.dart';
 import '../../feedback/presentation/feedback_dialog.dart';
 import '../../library/presentation/library_providers.dart';
+import '../../update/presentation/update_banner.dart';
+import '../../update/presentation/update_controller.dart';
 import 'about_dialog.dart';
 import 'theme_mode_provider.dart';
 
@@ -65,6 +67,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
     final updated = ref.watch(lastUpdatedProvider).value;
     final watched = ref.watch(historyProvider).value?.length ?? 0;
     final favorites = ref.watch(favoritesProvider).value?.length ?? 0;
+    final update = ref.watch(updateProvider);
     final draft = ref.watch(feedbackDraftProvider);
     final hasDraft =
         draft.message.trim().isNotEmpty || draft.email.trim().isNotEmpty;
@@ -76,6 +79,14 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
       children: [
         Text('Settings', style: typography.title),
         const SizedBox(height: 20),
+        if (update != null)
+          _Section(title: 'Update', rows: [
+            _Row(
+              label: 'Update KayCast',
+              detail: update.status,
+              action: const UpdateButton(),
+            ),
+          ]),
         _Section(title: 'Appearance', rows: [
           _Row(
             label: 'Theme',

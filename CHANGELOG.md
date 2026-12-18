@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- KayCast updates itself: a newer version shows a banner and a row in Settings, and installs with one click (see docs/updates.md)
+
 ## [0.2.0] - 2026-12-07
 
 ### Added (YouTube Live)

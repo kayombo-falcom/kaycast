@@ -38,8 +38,16 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopico
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
+; KayCast's own update (lib/features/update) runs this setup silently with
+; /UPDATE=1 and closes; open the new version as the same user.
+Filename: "{app}\{#AppExe}"; Flags: nowait runasoriginaluser; Check: IsUpdate
 
 [Code]
+function IsUpdate: Boolean;
+begin
+  Result := ExpandConstant('{param:UPDATE|0}') = '1';
+end;
+
 // YouTube Live plays in Microsoft Edge WebView2. Windows 11 has it; on
 // older PCs it is downloaded and installed before KayCast. If that fails,
 // setup goes on: only YouTube Live needs it, and the app offers it later.

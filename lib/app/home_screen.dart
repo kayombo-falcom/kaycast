@@ -9,6 +9,7 @@ import '../features/player/presentation/watching_view.dart';
 import '../features/player/presentation/widgets/mini_player.dart';
 import '../features/search/presentation/search_view.dart';
 import '../features/settings/presentation/settings_view.dart';
+import '../features/update/presentation/update_banner.dart';
 import '../features/youtube_live/presentation/live_view.dart';
 import 'navigation.dart';
 import 'theme.dart';
@@ -66,7 +67,10 @@ class HomeScreen extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          if (!fullscreen) const OfflineBanner(),
+                          if (!fullscreen) ...[
+                            const OfflineBanner(),
+                            const UpdateBanner(),
+                          ],
                           Expanded(
                             child: Stack(
                               children: [

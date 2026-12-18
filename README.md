@@ -79,6 +79,7 @@ lib/
    │  └─ presentation/    playback and full-screen controllers,
    │                      widgets/ (video, controls, play, volume, full screen)
    ├─ settings/           light/dark mode
+   ├─ update/             checks AppVault and installs new versions
    ├─ favorites/          planned
    └─ history/            planned
 ```
@@ -93,7 +94,7 @@ Each feature keeps its own `data`, `domain` and `presentation` folders. Screens 
 flutter build windows --release
 ```
 
-The app is written to `build/windows/x64/runner/Release/`. To make an installer, open `installer/kaycast.iss` in [Inno Setup](https://jrsoftware.org/isinfo.php) and compile it.
+The app is written to `build/windows/x64/runner/Release/`. To make an installer, open `installer/kaycast.iss` in [Inno Setup](https://jrsoftware.org/isinfo.php) and compile it. To publish it as an update, see [docs/updates.md](docs/updates.md).
 
 ## Roadmap
 
