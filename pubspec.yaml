@@ -1,7 +1,7 @@
 name: kaycast
 description: "KayCast - live TV from around the world, for Windows."
 publish_to: 'none'
-version: 0.2.0+2
+version: 0.3.0+3
 
 environment:
   sdk: ^3.5.0
@@ -55,7 +55,7 @@ msix_config:
   display_name: KayCast
   publisher_display_name: Hirorims Kayombo
   identity_name: HirorimsKayombo.KayCast
-  msix_version: 0.2.0.0
+  msix_version: 0.3.0.0
   description: Live TV from around the world, for Windows.
   logo_path: assets/brand/icons/kaycast-app-icon-512.png
   capabilities: internetClient

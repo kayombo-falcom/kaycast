@@ -3,7 +3,7 @@
 ; 2. Open this file in Inno Setup and press Compile.
 
 #define AppName "KayCast"
-#define AppVersion "0.2.0"
+#define AppVersion "0.3.0"
 #define AppPublisher "Hirorims Kayombo"
 #define AppExe "kaycast.exe"
 #define BuildDir "..\build\windows\x64\runner\Release"
@@ -23,6 +23,10 @@ SolidCompression=yes
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 WizardStyle=modern
+; KayCast's logo instead of Inno Setup's pictures; Windows picks the size
+; for the screen's scaling.
+WizardImageFile=wizard\large-164.bmp,wizard\large-246.bmp,wizard\large-328.bmp
+WizardSmallImageFile=wizard\small-55.bmp,wizard\small-83.bmp,wizard\small-110.bmp,wizard\small-138.bmp
 SetupIconFile=..\windows\runner\resources\app_icon.ico
 UninstallDisplayIcon={app}\{#AppExe}
 
