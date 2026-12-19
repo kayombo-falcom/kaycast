@@ -7,7 +7,7 @@ environment:
   sdk: ^3.5.0
 
 dependencies:
-  country_flags: ^4.1.2
+  country_flags: ^4.2.0
   crypto: ^3.0.8
   dio: ^5.11.1
   drift: ^2.35.4
