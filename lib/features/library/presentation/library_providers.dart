@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/database_provider.dart';
+import '../../usage/presentation/usage_providers.dart';
 import '../data/library_store.dart';
 
 final libraryStoreProvider = Provider<LibraryStore>(
@@ -17,6 +18,7 @@ class Favorites extends AsyncNotifier<List<String>> {
     final add = !current.contains(channelId);
     state = AsyncData(
         add ? [channelId, ...current] : ([...current]..remove(channelId)));
+    if (add) ref.read(usageProvider).track('favorite_added');
     await ref.read(libraryStoreProvider).setFavorite(channelId, add);
   }
 

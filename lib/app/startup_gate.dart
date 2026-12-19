@@ -9,6 +9,7 @@ import '../core/network/connection.dart';
 import '../features/catalog/presentation/catalog_providers.dart';
 import '../features/library/presentation/library_providers.dart';
 import '../features/settings/presentation/theme_mode_provider.dart';
+import '../features/usage/presentation/usage_providers.dart';
 import 'home_screen.dart';
 import 'theme.dart';
 
@@ -31,6 +32,7 @@ class _StartupGateState extends ConsumerState<StartupGate> {
   @override
   void initState() {
     super.initState();
+    unawaited(ref.read(usageProvider).start());
     _start();
   }
 

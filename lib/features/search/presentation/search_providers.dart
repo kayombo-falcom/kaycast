@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../catalog/domain/entities.dart';
 import '../../catalog/presentation/catalog_providers.dart';
 import '../../library/presentation/library_providers.dart';
+import '../../usage/presentation/usage_providers.dart';
 
 /// Every category in [channels], most common first.
 List<String> topCategories(List<Channel> channels) {
@@ -60,11 +61,19 @@ class SearchOptionsNotifier extends Notifier<SearchOptions> {
   @override
   SearchOptions build() => const SearchOptions();
 
-  void update(SearchOptions options) => state = options;
+  void update(SearchOptions options) => _set(options);
 
   /// Opens Search with [query] already typed, for example from Home.
   void start(String query, {required bool allCountries}) =>
-      state = state.copyWith(query: query, allCountries: allCountries);
+      _set(state.copyWith(query: query, allCountries: allCountries));
+
+  /// Counts a search once, when typing starts; never what was typed.
+  void _set(SearchOptions next) {
+    if (state.query.trim().isEmpty && next.query.trim().isNotEmpty) {
+      ref.read(usageProvider).track('search_used');
+    }
+    state = next;
+  }
 }
 
 final searchOptionsProvider =

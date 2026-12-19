@@ -15,4 +15,11 @@ class AppInfo {
 
   /// Formspree form that delivers "Send feedback" to the developer.
   static const String feedbackFormId = 'mwlbelob';
+
+  /// The Kay Analytics database (Supabase: Project Settings > API) that
+  /// anonymous usage counts go to. The anon key is public by design: the
+  /// database only lets it add events, never read them. Empty: nothing is
+  /// sent.
+  static const String usageUrl = '';
+  static const String usageKey = '';
 }
