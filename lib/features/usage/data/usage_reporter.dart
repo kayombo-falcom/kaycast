@@ -47,7 +47,7 @@ class UsageReporter {
     String key = AppInfo.usageKey,
     String? platform,
     this.version = AppInfo.version,
-    this.delay = const Duration(seconds: 20),
+    this.delay = const Duration(seconds: 2),
     this.retryAfter = const Duration(minutes: 2),
   })  : _storeOf = store,
         _url = url.endsWith('/') ? url.substring(0, url.length - 1) : url,
