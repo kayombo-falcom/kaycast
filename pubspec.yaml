@@ -1,16 +1,16 @@
 name: kaycast
 description: "KayCast - live TV from around the world, for Windows."
 publish_to: 'none'
-version: 0.3.0+3
+version: 0.4.0+4
 
 environment:
   sdk: ^3.5.0
 
 dependencies:
-  country_flags: ^4.1.2
+  country_flags: ^4.2.0
   crypto: ^3.0.8
   dio: ^5.11.1
-  drift: ^2.35.4
+  drift: ^2.36.0
   ffi: ^2.2.0
   fluent_ui: ^4.18.1
   flutter:
@@ -28,7 +28,7 @@ dependencies:
 
 dev_dependencies:
   build_runner: ^2.17.1
-  drift_dev: ^2.35.3
+  drift_dev: ^2.36.0
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
@@ -55,7 +55,7 @@ msix_config:
   display_name: KayCast
   publisher_display_name: Hirorims Kayombo
   identity_name: HirorimsKayombo.KayCast
-  msix_version: 0.3.0.0
+  msix_version: 0.4.0.0
   description: Live TV from around the world, for Windows.
   logo_path: assets/brand/icons/kaycast-app-icon-512.png
   capabilities: internetClient

@@ -5,6 +5,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaycast/core/database/app_database.dart';
 import 'package:kaycast/features/library/data/library_store.dart';
+import 'package:kaycast/features/usage/data/device_model.dart';
 import 'package:kaycast/features/usage/data/usage_reporter.dart';
 
 /// Answers every request with [status] and remembers what was sent.
@@ -44,7 +45,9 @@ void main() {
   tearDown(() => db.close());
 
   UsageReporter make(
-      {String version = '1.0.0', String url = 'https://x.supabase.co'}) {
+      {String version = '1.0.0',
+      String url = 'https://x.supabase.co',
+      String? model}) {
     final dio = Dio(BaseOptions(validateStatus: (_) => true))
       ..httpClientAdapter = server;
     return UsageReporter(() => LibraryStore(db),
@@ -53,6 +56,7 @@ void main() {
         key: 'anon-key',
         platform: 'windows',
         version: version,
+        deviceModel: () async => model,
         delay: const Duration(hours: 1),
         retryAfter: const Duration(hours: 1));
   }
@@ -147,5 +151,29 @@ void main() {
         matches(RegExp(
             r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$')));
     expect(UsageReporter.newInstallId(), isNot(id));
+  });
+
+  test('app_opened carries the device model when it is known', () async {
+    final reporter = make(model: 'Dell Latitude 5420');
+    await reporter.start();
+    await reporter.flush();
+    expect(server.rows.single['props'],
+        {'first': true, 'device_model': 'Dell Latitude 5420'});
+  });
+
+  test('device model names are tidy and never empty', () {
+    expect(deviceModelName('samsung', 'SM-A145F'), 'Samsung SM-A145F');
+    expect(deviceModelName('Dell Inc.', 'Latitude 5420'), 'Dell Latitude 5420');
+    expect(deviceModelName('LENOVO', 'ThinkPad T14 Gen 2'),
+        'Lenovo ThinkPad T14 Gen 2');
+    expect(deviceModelName('HP', 'HP ProBook 450 G8'), 'HP ProBook 450 G8');
+    expect(deviceModelName('Micro-Star International Co., Ltd.', 'MS-7C02'),
+        'Micro-Star International MS-7C02');
+    expect(deviceModelName('Google', 'Pixel 7a'), 'Google Pixel 7a');
+    expect(deviceModelName('To be filled by O.E.M.', 'System Product Name'),
+        isNull);
+    expect(deviceModelName(null, '  '), isNull);
+    expect(deviceModelName('ASUSTeK COMPUTER INC.', null), 'ASUSTeK');
+    expect(deviceModelName('X', 'Y' * 100)!.length, 60);
   });
 }

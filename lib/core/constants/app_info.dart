@@ -5,7 +5,7 @@ class AppInfo {
   static const String name = 'KayCast';
 
   /// Keep in step with `version` in pubspec.yaml.
-  static const String version = '0.3.0';
+  static const String version = '0.4.0';
 
   static const String developer = 'Hirorims Kayombo';
   static const String year = '2026';

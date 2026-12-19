@@ -3,7 +3,7 @@
 ; 2. Open this file in Inno Setup and press Compile.
 
 #define AppName "KayCast"
-#define AppVersion "0.3.0"
+#define AppVersion "0.4.0"
 #define AppPublisher "Hirorims Kayombo"
 #define AppExe "kaycast.exe"
 #define BuildDir "..\build\windows\x64\runner\Release"
@@ -18,7 +18,7 @@ DefaultDirName={autopf}\{#AppName}
 DefaultGroupName={#AppName}
 OutputDir=Output
 OutputBaseFilename=KayCast-Setup-{#AppVersion}
-Compression=lzma2
+Compression=lzma2/ultra64
 SolidCompression=yes
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible

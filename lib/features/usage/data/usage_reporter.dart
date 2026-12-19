@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../core/constants/app_info.dart';
 import '../../library/data/library_store.dart';
+import 'device_model.dart';
 
 /// One event, as the Kay Analytics `events` table takes it.
 @immutable
@@ -30,8 +31,9 @@ class UsageEvent {
 /// the developer's Kay Analytics dashboard.
 ///
 /// Each event carries a random install id made on this device, the
-/// version and the system, and nothing else about the person: no name,
-/// email, file path, search or web address. Nothing leaves the device
+/// version and the system; `app_opened` also the device model. Nothing
+/// else about the person: no name, device name, email, file path, search
+/// or web address. Nothing leaves the device
 /// when [AppInfo.usageUrl] is empty.
 ///
 /// Events wait in a queue, saved in the settings table, and go out in
@@ -47,11 +49,13 @@ class UsageReporter {
     String key = AppInfo.usageKey,
     String? platform,
     this.version = AppInfo.version,
+    Future<String?> Function() deviceModel = readDeviceModel,
     this.delay = const Duration(seconds: 2),
     this.retryAfter = const Duration(minutes: 2),
   })  : _storeOf = store,
         _url = url.endsWith('/') ? url.substring(0, url.length - 1) : url,
         _key = key,
+        _deviceModel = deviceModel,
         platform = platform ?? (Platform.isAndroid ? 'android' : 'windows'),
         _dio = dio ??
             Dio(BaseOptions(
@@ -76,6 +80,7 @@ class UsageReporter {
   final Dio _dio;
   final String _url;
   final String _key;
+  final Future<String?> Function() _deviceModel;
 
   /// `windows` or `android`: the only values the table takes.
   final String platform;
@@ -119,7 +124,11 @@ class UsageReporter {
       if (previous != version) await _store.setSetting(_versionKey, version);
       if (!_enabled) return;
       _queue.insertAll(0, _decode(await _store.setting(_queueKey)));
-      track('app_opened', {'first': first});
+      final model = await _deviceModel();
+      track('app_opened', {
+        'first': first,
+        if (model != null) 'device_model': model,
+      });
       if (previous != null && previous != version) {
         track('update_installed', {'from': previous, 'to': version});
       }
