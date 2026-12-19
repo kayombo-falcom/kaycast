@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-20
+
+### Added
+
+- Anonymous usage counts (channels watched, streams that failed…) help improve KayCast. Each carries only a random install id, the version, the system and the device model: no name, email, search or web address
+
 ## [0.3.0] - 2026-12-18
 
 ### Added
