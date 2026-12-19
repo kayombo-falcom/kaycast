@@ -3,7 +3,7 @@
 ; 2. Open this file in Inno Setup and press Compile.
 
 #define AppName "KayCast"
-#define AppVersion "0.1.0"
+#define AppVersion "0.3.0"
 #define AppPublisher "Hirorims Kayombo"
 #define AppExe "kaycast.exe"
 #define BuildDir "..\build\windows\x64\runner\Release"
@@ -23,6 +23,10 @@ SolidCompression=yes
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 WizardStyle=modern
+; KayCast's logo instead of Inno Setup's pictures; Windows picks the size
+; for the screen's scaling.
+WizardImageFile=wizard\large-164.bmp,wizard\large-246.bmp,wizard\large-328.bmp
+WizardSmallImageFile=wizard\small-55.bmp,wizard\small-83.bmp,wizard\small-110.bmp,wizard\small-138.bmp
 SetupIconFile=..\windows\runner\resources\app_icon.ico
 UninstallDisplayIcon={app}\{#AppExe}
 
@@ -38,8 +42,16 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopico
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
+; KayCast's own update (lib/features/update) runs this setup silently with
+; /UPDATE=1 and closes; open the new version as the same user.
+Filename: "{app}\{#AppExe}"; Flags: nowait runasoriginaluser; Check: IsUpdate
 
 [Code]
+function IsUpdate: Boolean;
+begin
+  Result := ExpandConstant('{param:UPDATE|0}') = '1';
+end;
+
 // YouTube Live plays in Microsoft Edge WebView2. Windows 11 has it; on
 // older PCs it is downloaded and installed before KayCast. If that fails,
 // setup goes on: only YouTube Live needs it, and the app offers it later.

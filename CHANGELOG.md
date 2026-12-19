@@ -5,6 +5,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-18
+
+### Added
+
+- KayCast updates itself: a newer version shows a banner and a row in Settings, and installs with one click (see docs/updates.md)
+
+## [0.2.0] - 2026-12-07
+
+### Added (YouTube Live)
+
+- YouTube Live menu with official live streams from TV stations in Tanzania, Kenya, Uganda, Rwanda and worldwide, including BBC News Swahili
+- Live, upcoming and offline sections with a country filter; the list refreshes every 5 minutes
+- YouTube player inside the app, driven by the app's own controls and keys
+
 ### Added (UI redesign)
 
 - App shell with a sidebar: Home, Search, Favorites, Recently watched, pinned countries

@@ -1,6 +1,6 @@
 # KayCast privacy policy
 
-Last updated: 4 December 2026
+Last updated: 19 December 2026
 
 KayCast is a Windows app for watching live TV channels from around the world. No account is needed.
 
@@ -12,9 +12,10 @@ Your favorites, watch history, pinned countries, chosen country, theme and windo
 
 - **Channel list:** KayCast downloads the public list of channels. This request carries no personal information.
 - **Video:** when you watch a channel, the video comes straight from that channel's broadcaster. Broadcasters can see your IP address, as with any website.
+- **Anonymous usage counts:** to see what works and what needs fixing, KayCast sends the developer short records such as "app opened", "channel watched" (its name, country, category and whether it came from YouTube), "stream failed" with a short reason, "search used" and "favorite added". Each carries a random ID made on your PC, the KayCast version and the system (Windows). They never include your name, email, IP address, files, what you searched for or web addresses. They are stored in the developer's database (Supabase) and deleted after 6 months.
 - **Feedback (only if you send it):** the message you write, your email address if you choose to add it, the KayCast version and your Windows version. It is delivered to the developer by Formspree and used only to read and answer your message.
 
-KayCast has no ads, no tracking and no analytics, and does not sell or share any data.
+KayCast has no ads and does not sell or share any data.
 
 ## Streams
 

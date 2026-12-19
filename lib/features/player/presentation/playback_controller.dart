@@ -8,6 +8,7 @@ import '../../../core/network/connection.dart';
 import '../../catalog/domain/entities.dart';
 import '../../catalog/presentation/catalog_providers.dart';
 import '../../library/presentation/library_providers.dart';
+import '../../usage/presentation/usage_providers.dart';
 import '../../youtube_live/domain/live_station.dart';
 import '../../youtube_live/presentation/live_providers.dart';
 import '../../youtube_live/presentation/live_player.dart';
@@ -100,6 +101,10 @@ class PlaybackController extends Notifier<PlaybackState> {
   int _failedIndex = -1;
   double _volumeBeforeMute = 100;
 
+  /// The channel already counted as watched, so buffering or a retry does
+  /// not count it again.
+  String? _countedId;
+
   Player get _player => ref.read(playerProvider);
   LivePlayer get _live => ref.read(livePlayerProvider.notifier);
   bool get _onYouTube => state.channel?.isYouTube ?? false;
@@ -134,6 +139,7 @@ class PlaybackController extends Notifier<PlaybackState> {
         _stop();
       } else if (next.id != previous?.id) {
         _failedIndex = -1;
+        _countedId = null;
         _play(next, 0);
       }
     });
@@ -148,6 +154,7 @@ class PlaybackController extends Notifier<PlaybackState> {
     if (index >= channel.streams.length) {
       await _player.stop();
       ref.read(offlineChannelsProvider.notifier).set(channel.id, true);
+      _report('stream_failed', {'channel_id': channel.id, 'reason': 'offline'});
       final next = await _neighbour(channel, 1, skipOffline: true);
       state = PlaybackState(
         channel: channel,
@@ -218,6 +225,19 @@ class PlaybackController extends Notifier<PlaybackState> {
   void _unavailable(LiveIssue issue, [Channel? channel]) {
     _startTimer?.cancel();
     _live.stop();
+    final failed = channel ?? state.channel;
+    if (issue == LiveIssue.noWebView) {
+      _report('player_error', {'reason': 'webview_missing'});
+    } else if (failed != null) {
+      _report('stream_failed', {
+        'channel_id': failed.id,
+        'reason': switch (issue) {
+          LiveIssue.notLive || LiveIssue.ended => 'offline',
+          LiveIssue.blocked => 'embed_blocked',
+          _ => 'timeout',
+        },
+      });
+    }
     state = PlaybackState(
       channel: channel ?? state.channel,
       phase: PlaybackPhase.unavailable,
@@ -258,6 +278,14 @@ class PlaybackController extends Notifier<PlaybackState> {
       phase: PlaybackPhase.playing,
       streamIndex: state.streamIndex,
     );
+    if (_countedId != channel.id) {
+      _countedId = channel.id;
+      _report('channel_played', channelProps(ref, channel));
+      // A backup stream saved it.
+      if (state.streamIndex > 0) {
+        _report('fallback_used', {'channel_id': channel.id});
+      }
+    }
     // YouTube stations come and go with the station list, so they stay out of
     // the catalogue's history and offline list.
     if (channel.isYouTube) return;
@@ -337,6 +365,10 @@ class PlaybackController extends Notifier<PlaybackState> {
     _live.stop();
     state = const PlaybackState();
   }
+
+  /// Counts [event] (anonymous usage).
+  void _report(String event, Map<String, Object?> props) =>
+      ref.read(usageProvider).track(event, props);
 
   void playOrPause() =>
       _onYouTube ? _live.playOrPause() : _player.playOrPause();
