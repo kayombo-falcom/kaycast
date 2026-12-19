@@ -20,6 +20,8 @@ class AppInfo {
   /// anonymous usage counts go to. The anon key is public by design: the
   /// database only lets it add events, never read them. Empty: nothing is
   /// sent.
-  static const String usageUrl = '';
-  static const String usageKey = '';
+  static const String usageUrl =
+      'https://fchqhrkfaqqvlpqcpbln.supabase.co';
+  static const String usageKey =
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZjaHFocmtmYXFxdmxwcWNwYmxuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2NzIwMTEsImV4cCI6MjExMzI0ODAxMX0.W4x5Yv6cOULDvPI6Ln3RG5sq7tYnLVXw2XweVUiP3hc';
 }
