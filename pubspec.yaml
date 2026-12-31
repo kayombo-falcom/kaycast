@@ -9,7 +9,7 @@ environment:
 dependencies:
   country_flags: ^4.2.0
   crypto: ^3.0.8
-  dio: ^5.11.1
+  dio: ^5.12.0
   drift: ^2.36.0
   ffi: ^2.2.0
   fluent_ui: ^4.18.1
